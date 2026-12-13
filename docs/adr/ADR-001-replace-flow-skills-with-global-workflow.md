@@ -10,7 +10,7 @@
 - 문서: 계획서, SRS 초안, AI workflow 문서의 원본이 Google Drive의 Google Docs였고 레포에는 `README.md` 링크만 있었다.
 - 기록: 이슈마다 `docs/reports/N-<요약>.md` 보고서를 썼다.
 
-2026-11-05 이후 개발자의 다른 프로젝트에서 같은 일을 하는 전역 skill(`pr-workflow`, `project-docs`)이 만들어졌고, 2026-11-05~2026-12-13 dotfiles 레포에서 두 skill을 바꾼 커밋이 90개였다. 같은 기간 이 레포의 flow skill은 그대로였다(flow skill을 바꾼 커밋은 레포 전체 history에서 12개). 그 결과 세 가지 문제가 생겼다.
+2026-11-05 이후 seren-wib의 다른 프로젝트에서 같은 일을 하는 전역 skill(`pr-workflow`, `project-docs`)이 만들어졌고, 2026-11-05~2026-12-13 dotfiles 레포에서 두 skill을 바꾼 커밋이 90개였다. 같은 기간 이 레포의 flow skill은 그대로였다(flow skill을 바꾼 커밋은 레포 전체 history에서 12개). 그 결과 세 가지 문제가 생겼다.
 
 1. 규칙 원본이 둘이다. 전역 skill에서 고친 규칙(한 번에 PR 하나, `test` → `feat` 커밋 순서, PR 본문 template, 결정 출처 표시)이 이 레포에는 들어오지 않았다. 레포를 다시 열면 Claude는 11월 규칙대로 일한다.
 2. 문서 원본이 git 밖에 있다. Google Docs 변경은 커밋에 남지 않아서 PR 하나에서 문서와 코드를 같이 review할 수 없고, Claude가 diff로 문서를 고칠 수 없다.
@@ -20,7 +20,7 @@
 
 ### Decision
 
-레포 전용 flow skill 5개를 `docs/archive/flow-skills/`로 옮겨 더 이상 load되지 않게 하고, 작업 규칙은 전역 `pr-workflow`, 문서 규칙은 전역 `project-docs`를 따른다. 단계 문서는 레포 `docs/specs/`가 원본이고, 개발자가 template에서 처음부터 다시 쓴다(개발자 결정).
+레포 전용 flow skill 5개를 `docs/archive/flow-skills/`로 옮겨 더 이상 load되지 않게 하고, 작업 규칙은 전역 `pr-workflow`, 문서 규칙은 전역 `project-docs`를 따른다. 단계 문서는 레포 `docs/specs/`가 원본이고, seren-wib가 template에서 처음부터 다시 쓴다(개발자 결정).
 
 문서 범위는 `project-docs`의 작은 tool 기준 최소 섹션이다: SPMP 1, 2, 3, 5.1, 7, 8, SRS, SQAP·SCMP 최소 섹션. SDD, STP, SIP, SMP는 이번에 만들지 않는다(개발자 결정).
 
@@ -35,6 +35,6 @@
 
 - maintainability: 규칙 원본이 전역 skill 하나라서, 다른 프로젝트에서 고친 규칙이 이 레포에도 바로 적용된다.
 - testability: 문서가 레포에 있어서 문서 변경도 PR diff로 review하고, requirement ID를 test 이름과 연결할 수 있다.
-- dependency: 이 레포의 작업 방식이 개발자의 dotfiles(`~/.claude/skills/`)에 의존한다. dotfiles가 없는 환경에서는 규칙이 load되지 않는다.
+- dependency: 이 레포의 작업 방식이 seren-wib의 dotfiles(`~/.claude/skills/`)에 의존한다. dotfiles가 없는 환경에서는 규칙이 load되지 않는다.
 - 비용: 기존 Google Docs 내용은 옮기지 않고 다시 쓴다. 문서 범위를 최소 섹션으로 줄인 대신 SDD·STP가 없어서 설계와 test 계획은 구현 PR 본문과 test 코드에 남는다.
 - 기존 `docs/reports/` 보고서는 history로 둔다.
