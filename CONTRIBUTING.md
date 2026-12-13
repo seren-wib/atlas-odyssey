@@ -15,26 +15,20 @@
 
 문서는 소유 팀만 고치고, 다른 팀은 `team:<code>` issue로 요청한다.
 
-## 브랜치 전략 — Git Flow 간소화
+## 브랜치 전략 — GitHub Flow
 
 | 브랜치 | 수명 | 역할 | 따는 곳 | 머지 대상 |
 | --- | --- | --- | --- | --- |
-| `main` | 상시 | 발표 버전만. 릴리스마다 태그 | — | — |
-| `develop` | 상시 | 평소 작업이 모이는 곳 | — | — |
-| `feature/<이슈번호>-<요약>` | 작업 하나 | 개별 작업 | `develop` | `develop` |
-| `release/<버전>` | 발표 준비 기간 | 발표 버전 동결 | `develop` | `main`, `develop` |
+| `main` | 상시 | 유일한 상시 브랜치. 발표 버전은 태그로 표시 | — | — |
+| `feature/<이슈번호>-<요약>` | 작업 하나 | 개별 작업 | `main` | `main` |
 
-- `main`, `develop`에 직접 커밋하지 않는다. 모든 변경은 PR로 들어간다.
+- `main`에 직접 커밋하지 않는다. 모든 변경은 PR로 들어간다.
 - 작업 하나당 feature 브랜치 하나. 예: `feature/12-login-form`
-- `hotfix`는 쓰지 않는다 (배포 환경 없음).
+- `develop`, `release`, `hotfix` 브랜치는 쓰지 않는다. 바꾼 이유는 [ADR-002](docs/adr/ADR-002-switch-to-github-flow.md).
 
 ## 머지 방식
 
-| PR | 방식 | 이유 |
-| --- | --- | --- |
-| `feature/*` → `develop` | rebase merge | TDD 커밋(test → feat → refactor)을 한 줄 히스토리에 그대로 남긴다 |
-| `release/*` → `main` | merge commit | 릴리스 시점을 히스토리에 표시한다 |
-| `release/*` → `develop` | merge commit | release에서 고친 내용을 develop에 되돌린다 |
+`feature/*` → `main`은 rebase merge만 허용한다. TDD 커밋(test → feat → refactor)을 한 줄 히스토리에 그대로 남긴다.
 
 rebase merge는 커밋이 전부 그대로 올라가므로 커밋 하나하나가 아래 컨벤션을 지켜야 한다. 머지 후 커밋 해시가 바뀌므로 feature 브랜치는 머지 직후 삭제한다.
 
@@ -42,14 +36,9 @@ rebase merge는 커밋이 전부 그대로 올라가므로 커밋 하나하나�
 
 | 버전 | 시점 |
 | --- | --- |
-| `v0.1.0` | 중간 발표 |
 | `v1.0.0` | 최종 발표 |
 
-1. 발표 1~2주 전 `develop`에서 `release/<버전>`을 딴다.
-2. release에서는 버그 수정, 문서 정리, 버전 번호 변경만 한다. 새 기능은 develop에서 계속한다.
-3. release → `main` 머지 후 `v<버전>` 태그를 단다. `main` 머지는 곧 배포다.
-4. release → `develop` 머지.
-5. release 브랜치를 삭제한다.
+발표 버전이 들어간 `main` 커밋에 `v<버전>` 태그를 단다. 중간 발표(`v0.1.0`)는 태그 없이 지나갔다.
 
 ## 커밋 컨벤션 — Conventional Commits
 

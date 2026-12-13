@@ -31,9 +31,9 @@ issue·브랜치·커밋·PR·머지는 전역 skill `pr-workflow`, 단계 문�
 ## GitHub
 
 - 원격: `github.com/seren-wib/atlas-odyssey` (public)
-- 기본 브랜치 `develop`. squash merge 비활성
-- 룰셋: `develop`(rebase·merge commit 허용), `main`(merge commit만). 둘 다 삭제·force push 금지, PR 필수, 승인 0명
-- `develop`·`main`에 직접 커밋·푸시하지 않는다. 필요해 보이면 멈추고 사용자에게 알린다
+- 브랜치 전략: GitHub Flow(ADR-002). 기본 브랜치 `main` 하나. squash merge 비활성
+- 룰셋: `main`(rebase merge만). 삭제·force push 금지, PR 필수, 승인 0명
+- `main`에 직접 커밋·푸시하지 않는다. 필요해 보이면 멈추고 사용자에게 알린다
 
 ## 배포 (잠정)
 
