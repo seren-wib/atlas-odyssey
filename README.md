@@ -17,7 +17,8 @@ Planning stage. The tech stack is decided in the design phase.
 | Milestone | Date |
 | --- | --- |
 | Midterm submission (`v0.1.0`) | 2026-11-05 |
-| Final presentation (`v1.0.0`) | late December 2026 (tentative 2026-12-23) |
+| Final submission: report and demo video (`v1.0.0`) | 2026-12-14 23:59 |
+| Final presentation | 2026-12-18 14:00 |
 
 ## Documents
 
