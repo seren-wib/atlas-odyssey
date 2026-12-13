@@ -1,6 +1,19 @@
 # Contributing
 
-작업 흐름은 Claude Code 스킬 5개로 단계별로 실행한다: [flow-start](.claude/skills/flow-start/SKILL.md) → [flow-work](.claude/skills/flow-work/SKILL.md) → [flow-ship](.claude/skills/flow-ship/SKILL.md) → [flow-review](.claude/skills/flow-review/SKILL.md) → [flow-finish](.claude/skills/flow-finish/SKILL.md)
+작업 흐름은 issue → feature 브랜치 → PR → 머지 순서다. 한 번에 PR 하나만 열고, 머지한 뒤 다음 PR을 연다. 바꾼 이유는 [ADR-001](docs/adr/ADR-001-replace-flow-skills-with-global-workflow.md).
+
+## 문서
+
+단계 문서 원본은 [docs/specs/](docs/specs/README.md), 결정 기록은 [docs/adr/](docs/adr/README.md)다. 변경 종류마다 고치는 문서가 정해져 있다.
+
+| 변경 | 문서 |
+| --- | --- |
+| requirement | SRS |
+| 범위·일정·결정 | SPMP 2·3, `docs/adr/` |
+| 품질 점검·stage gate | SQAP |
+| 브랜치·release·workflow | SCMP |
+
+문서는 소유 팀만 고치고, 다른 팀은 `team:<code>` issue로 요청한다.
 
 ## 브랜치 전략 — Git Flow 간소화
 
