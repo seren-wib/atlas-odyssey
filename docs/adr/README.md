@@ -13,3 +13,4 @@ Google Docs: <link>
 | [ADR-002](ADR-002-switch-to-github-flow.md) | Git Flow 간소화를 GitHub Flow로 교체 | Accepted | SCMP 4.2 | 2026-12-13 |
 | [ADR-003](ADR-003-drop-level-recording.md) | 항목별 수준(lv 1~4) 기록을 범위에서 제외 | Accepted | SPMP 2 | 2026-12-13 |
 | [ADR-004](ADR-004-job-family-skill-tree.md) | 학습 지도를 job family → 직업 radial skill tree 두 단계로 구성 | Accepted | SPMP 2 | 2026-12-13 |
+| [ADR-005](ADR-005-go-serverless.md) | 배포를 VM 서버에서 서버리스로 교체 | Accepted | SPMP 3.2 | 2026-12-13 |
