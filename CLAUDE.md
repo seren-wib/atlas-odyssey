@@ -35,9 +35,9 @@ issue·브랜치·커밋·PR·머지는 전역 skill `pr-workflow`, 단계 문�
 - 룰셋: `main`(rebase merge만). 삭제·force push 금지, PR 필수, 승인 0명
 - `main`에 직접 커밋·푸시하지 않는다. 필요해 보이면 멈추고 사용자에게 알린다
 
-## 배포 (잠정)
+## 배포
 
-Oracle Cloud Always Free (ARM A1, 서울 리전, 재고 없으면 춘천). 예비 GCP e2-micro. `main` 머지 시 GitHub Actions로 배포. 서버 설정은 레포에 코드로 남긴다. 기술 스택 결정 후 확정.
+서버리스(ADR-005). 직접 관리하는 서버(VM)는 두지 않는다. platform과 배포 방식은 미정이다.
 
 ## 환경
 
