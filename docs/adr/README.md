@@ -10,3 +10,4 @@ Google Docs: <link>
 | ID | 제목 | 상태 | 결정 영역 | 날짜 |
 | --- | --- | --- | --- | --- |
 | [ADR-001](ADR-001-replace-flow-skills-with-global-workflow.md) | repo 전용 flow skill과 Google Docs 원본을 전역 workflow skill과 레포 단계 문서로 교체 | Accepted | SPMP 3.1 | 2026-12-13 |
+| [ADR-002](ADR-002-switch-to-github-flow.md) | Git Flow 간소화를 GitHub Flow로 교체 | Accepted | SCMP 4.2 | 2026-12-13 |
