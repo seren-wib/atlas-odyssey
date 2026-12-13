@@ -7,7 +7,7 @@ Entry for the CBNU CUVIC Vibe Coding Contest 2026 (individual).
 ## Idea
 
 - The map has six levels: field, roadmap, part, section, subsection, item.
-- Each item gets a level (1 heard of it, 2 can explain the concept, 3 knows the theory, 4 has built it), an in-progress flag, and evidence. Level 4 needs evidence.
+- Each item gets an in-progress flag and evidence. Per-item skill levels were dropped ([ADR-003](docs/adr/ADR-003-drop-level-recording.md)).
 - AI reads what you already left behind (commits, blog posts, class notes) and proposes records. Nothing is saved until you confirm it in the UI. The UI is the only write path.
 
 ## Status
