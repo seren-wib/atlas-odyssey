@@ -21,7 +21,7 @@ Planning stage. The tech stack is decided in the design phase.
 
 ## Documents
 
-Planning documents live in Google Docs (Korean):
+Stage documents (Korean) live in [docs/specs/](docs/specs/README.md) and decisions in [docs/adr/](docs/adr/README.md). The Google Docs below are the midterm submission, kept as a record:
 
 - [Project plan](https://docs.google.com/document/d/1lll2AxfHmHHBZRtFRfMYYtid9FRQ2kFYV9SUEZVV5fM/edit)
 - [Software requirements specification (SRS)](https://docs.google.com/document/d/1RQYpVqWbk7XJKu0W57umPALcRrRfOo6CGtz451S6G9w/edit)
@@ -30,4 +30,4 @@ Planning documents live in Google Docs (Korean):
 
 ## Contributing
 
-Work runs through five Claude Code skills, one step each. Branches, commits and merges follow [CONTRIBUTING.md](CONTRIBUTING.md). Contest rules are in [docs/competition-rules.md](docs/competition-rules.md).
+Work runs issue → branch → pull request, one pull request at a time; [ADR-001](docs/adr/ADR-001-replace-flow-skills-with-global-workflow.md) explains why the old five-skill flow was retired. Branches, commits and merges follow [CONTRIBUTING.md](CONTRIBUTING.md). Contest rules are in [docs/competition-rules.md](docs/competition-rules.md).
