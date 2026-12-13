@@ -1,6 +1,6 @@
 ## ADR-003 항목별 수준(lv 1~4) 기록을 범위에서 제외
 
-- Status: Accepted, 2026-12-13 (개발자 결정)
+- Status: Accepted, 2026-12-13 (seren-wib 결정)
 
 ### Context
 

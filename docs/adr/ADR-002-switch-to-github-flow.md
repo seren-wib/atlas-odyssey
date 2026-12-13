@@ -1,6 +1,6 @@
 ## ADR-002 Git Flow 간소화를 GitHub Flow로 교체
 
-- Status: Accepted, 2026-12-13 (개발자 결정)
+- Status: Accepted, 2026-12-13 (seren-wib 결정)
 
 ### Context
 

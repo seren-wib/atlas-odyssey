@@ -1,6 +1,6 @@
 ## ADR-001 repo 전용 flow skill과 Google Docs 원본을 전역 workflow skill과 레포 단계 문서로 교체
 
-- Status: Accepted, 2026-12-13 (개발자 결정)
+- Status: Accepted, 2026-12-13 (seren-wib 결정)
 
 ### Context
 
@@ -20,9 +20,9 @@
 
 ### Decision
 
-레포 전용 flow skill 5개를 `docs/archive/flow-skills/`로 옮겨 더 이상 load되지 않게 하고, 작업 규칙은 전역 `pr-workflow`, 문서 규칙은 전역 `project-docs`를 따른다. 단계 문서는 레포 `docs/specs/`가 원본이고, seren-wib가 template에서 처음부터 다시 쓴다(개발자 결정).
+레포 전용 flow skill 5개를 `docs/archive/flow-skills/`로 옮겨 더 이상 load되지 않게 하고, 작업 규칙은 전역 `pr-workflow`, 문서 규칙은 전역 `project-docs`를 따른다. 단계 문서는 레포 `docs/specs/`가 원본이고, seren-wib가 template에서 처음부터 다시 쓴다(seren-wib 결정).
 
-문서 범위는 `project-docs`의 작은 tool 기준 최소 섹션이다: SPMP 1, 2, 3, 5.1, 7, 8, SRS, SQAP·SCMP 최소 섹션. SDD, STP, SIP, SMP는 이번에 만들지 않는다(개발자 결정).
+문서 범위는 `project-docs`의 작은 tool 기준 최소 섹션이다: SPMP 1, 2, 3, 5.1, 7, 8, SRS, SQAP·SCMP 최소 섹션. SDD, STP, SIP, SMP는 이번에 만들지 않는다(seren-wib 결정).
 
 ### Alternatives
 
