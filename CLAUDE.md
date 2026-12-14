@@ -37,7 +37,7 @@ issue·브랜치·커밋·PR·머지는 전역 skill `pr-workflow`, 단계 문�
 
 ## 배포
 
-서버리스(ADR-005). 직접 관리하는 서버(VM)는 두지 않는다. platform과 배포 방식은 미정이다.
+서버리스(ADR-005). 직접 관리하는 서버(VM)는 두지 않는다. API와 frontend는 Cloudflare Workers, DB는 D1이다. AI 호출은 Worker에서 하고 API key는 Worker secret에 둔다(ADR-006).
 
 ## 환경
 
