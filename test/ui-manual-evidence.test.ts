@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MANUAL_REASON, manualEvidence } from "../src/lib/evidence";
+import { MANUAL_REASON, TUTOR_REASON, manualEvidence, tutorEvidence } from "../src/lib/evidence";
 
 describe("manualEvidence", () => {
   it("turns the learner's note into an evidence request", () => {
@@ -12,5 +12,15 @@ describe("manualEvidence", () => {
 
   it("refuses an empty note, since every record needs its evidence", () => {
     expect(manualEvidence(42, "   ")).toBeNull();
+  });
+});
+
+describe("tutorEvidence", () => {
+  it("saves the tutor's summary as evidence marked as an AI check", () => {
+    expect(tutorEvidence(7, " DNS 질의 흐름을 설명했어. ")).toEqual({
+      itemId: 7,
+      excerpt: "DNS 질의 흐름을 설명했어.",
+      reason: TUTOR_REASON,
+    });
   });
 });
