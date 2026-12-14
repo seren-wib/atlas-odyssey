@@ -154,6 +154,7 @@ export function TreeView({ familyId, onBack }: { familyId: string; onBack: () =>
           sectionId={sectionId}
           revision={revision}
           onJump={openSection}
+          onSaved={onEvidenceSaved}
           onClose={closePanel}
         />
       )}
