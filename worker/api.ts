@@ -58,6 +58,7 @@ export async function handleApi(request: Request, env: Env, suggester: Suggester
       const text = body?.text?.trim() ?? "";
       if (!body?.roleId || !text) return error("roleId and text are required", 400);
       if (text.length > MAX_TEXT_LENGTH) return error(`text is longer than ${MAX_TEXT_LENGTH} characters`, 400);
+      if (!env.ANTHROPIC_API_KEY) return error("ANTHROPIC_API_KEY is not set (.dev.vars locally, wrangler secret in production)", 503);
       const items = await roleItems(env.DB, body.roleId);
       if (items.length === 0) return error("role not found", 404);
       const raw = await suggester(text, items, env);
