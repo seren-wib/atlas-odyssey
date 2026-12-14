@@ -41,3 +41,7 @@ __pycache__/
 
 # Cloudflare Workers local state
 .wrangler/
+
+# Report build output (the submitted copy carries the real name)
+docs/final-report/*.docx
+docs/final-report/*.pdf

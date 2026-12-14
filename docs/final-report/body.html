@@ -1,0 +1,128 @@
+<html><body>
+
+<h1>요약</h1>
+<p>atlas-odyssey는 개발자가 배운 것을 직업 roadmap 지도 위에 근거와 함께 기록하는 개인 학습 지도다. 직업 29개, section 451개, 항목 3,287개를 job family 5개의 radial skill tree로 그렸고, 항목마다 근거(커밋, 글, AI 문답 요약)를 남긴다. AI는 붙여넣은 글에서 근거를 찾아 제안하거나 항목 하나를 질문으로 확인해 통과 여부를 판단하지만, 저장은 사용자가 버튼을 눌렀을 때만 한다. Claude Code로 설계 결정 8건(ADR)을 기록하며 개발했고, 2026-12-13~14 이틀 동안 커밋 56개와 PR 8건으로 앱을 만들어 Cloudflare Workers + D1에 배포했다. 테스트 45개가 통과하고, 배포본에서 AI 제안(200, 4.31 s)과 AI 문답(200, 4.57~4.82 s)이 동작함을 실제 호출로 확인했다.</p>
+
+<h1>1. 프로젝트 기획안 요약</h1>
+<h2>1-1. 문제</h2>
+<p>공부한 흔적은 커밋, 블로그, 수업 노트로 흩어져 있어서 "지금 무엇을 알고 무엇이 남았는지"를 한눈에 볼 수 없다. 기존 roadmap 서비스는 체크박스로 완료를 표시할 뿐, 그 체크가 무엇에 근거하는지는 남기지 않는다.</p>
+<h2>1-2. 해결 방안과 차별점</h2>
+<ul>
+<li>지도: 직업 roadmap을 job family로 묶고, family마다 root(기반 기술)에서 leaf node(직업)로 뻗는 radial skill tree로 보여준다(ADR-004).</li>
+<li>근거 기록: 항목마다 수준(lv 1~4) 대신 근거를 남긴다. 체크만 하는 기록은 없다(ADR-003).</li>
+<li>AI는 제안만: AI가 글을 읽고 근거를 제안하거나 질문으로 이해도를 확인하지만, 쓰기 경로는 사용자의 저장 클릭 하나뿐이다(ADR-008).</li>
+</ul>
+<h2>1-3. 범위와 일정</h2>
+<p>사용자는 seren-wib 1인이다(ADR-007). 표 1은 주요 일정이다.</p>
+<table>
+<tr><th>시점</th><th>내용</th><th>근거</th></tr>
+<tr><td>2026-09-21</td><td>레포 생성, 협업 규칙·flow skill 구성</td><td>커밋 25개</td></tr>
+<tr><td>2026-11-05</td><td>중간 제출(계획서, SRS 초안, AI workflow)</td><td>PR #19</td></tr>
+<tr><td>2026-12-13</td><td>workflow 정리, 결정 기록(ADR-001~004)</td><td>PR #21, #22</td></tr>
+<tr><td>2026-12-14</td><td>stack 결정, 앱 구현·배포, UI·AI 기능</td><td>PR #24·26·27·29·31·33, 커밋 41개</td></tr>
+</table>
+<p>표 1. 개발 일정 (git log, GitHub PR 기준)</p>
+
+<div class="sec"></div>
+<h1>2. 결과물과 시연</h1>
+<h2>2-1. 구성</h2>
+<p>표 2는 시스템 구성이다. 직접 관리하는 서버(VM)는 없다(ADR-005).</p>
+<table>
+<tr><th>구성 요소</th><th>선택</th><th>선택 이유</th></tr>
+<tr><td>frontend</td><td>React 19 + Vite 8</td><td>SVG 지도와 panel 상태 관리, Worker와 같은 빌드</td></tr>
+<tr><td>API</td><td>Cloudflare Worker 1개(/api/*)</td><td>정적 파일과 API를 한 배포 단위로, 서버 운영 없음</td></tr>
+<tr><td>DB</td><td>D1(SQLite)</td><td>Worker binding으로 바로 접근, test에선 node:sqlite로 대체</td></tr>
+<tr><td>AI</td><td>Claude API(claude-opus-5-5)</td><td>key를 Worker secret에 두고 서버에서만 호출(ADR-008)</td></tr>
+<tr><td>CI</td><td>GitHub Actions</td><td>PR마다 type check와 테스트, 16~27 s</td></tr>
+</table>
+<p>표 2. 시스템 구성</p>
+
+<h2>2-2. 주요 기능</h2>
+<p>그림 1은 첫 화면이다. job family 5개가 섬 모양으로 나오고, 섬마다 근거가 있는 항목 수를 보여준다.</p>
+<figure class="s"><img src="file:///Users/nam-yuseong/projects/archive/atlas-odyssey/docs/final-report/img/1-families.png"><figcaption>그림 1. 첫 화면: job family 5개와 근거 수</figcaption></figure>
+<p>family를 열면 그림 2의 radial skill tree가 나온다. 가지는 역할(role) id로 고정한 난수로 휘어서 매번 같은 모양으로 그려지고, section 노드에서 갈라지는 잔가지 길이는 그 section의 항목 수에 따라 달라진다. leaf node(직업)를 누르면 오른쪽 panel에 학습 순서가 PART별로 번호와 함께 뜨고, "1단계부터 시작" 버튼은 아직 근거가 없는 첫 section을 연다.</p>
+<figure class="m"><img src="file:///Users/nam-yuseong/projects/archive/atlas-odyssey/docs/final-report/img/2-route.png"><figcaption>그림 2. Web·Mobile 지도와 Backend 학습 순서 panel</figcaption></figure>
+<p>section의 항목마다 "AI랑 학습"과 "익혔어 · 근거 남기기"가 있다. AI랑 학습은 AI가 질문을 하나씩 하고, 학습자의 답을 보고 개념과 실무 사용을 모두 설명했을 때만 통과로 판단한다. 통과하면 그림 3처럼 AI가 쓴 요약과 "학습 완료로 저장" 버튼이 나오고, 저장하면 지도의 숫자가 0/22에서 1/22로 바뀐다.</p>
+<figure class="m"><img src="file:///Users/nam-yuseong/projects/archive/atlas-odyssey/docs/final-report/img/4-passed.png"><figcaption>그림 3. AI 문답 통과 후 요약과 저장 버튼</figcaption></figure>
+<h2>2-3. 시연과 검증</h2>
+<p>시연 영상(151.5 s)은 첫 화면 → Web·Mobile 지도 → Backend 학습 순서 → 1단계 Internet으로 들어가 기록 방법 세 가지를 차례로 보여준다: AI 문답 통과 후 저장, 직접 쓴 근거 저장, 붙여넣은 블로그 메모에서 AI 제안 받아 확인. Playwright로 배포본을 조작해 녹화했다. 표 3은 확인한 측정값이다.</p>
+<table>
+<tr><th>항목</th><th>결과</th><th>측정 방법</th></tr>
+<tr><td>seed 데이터</td><td>직업 29, section 451, 항목 3,287</td><td>배포 D1 COUNT 쿼리</td></tr>
+<tr><td>자동 테스트</td><td>45개 통과(파일 7개)</td><td>vitest run</td></tr>
+<tr><td>AI 제안</td><td>200, 4.31 s, 제안 3건</td><td>배포본 /api/suggest 1회</td></tr>
+<tr><td>AI 문답</td><td>200, 4.82 s / 4.57 s</td><td>배포본 /api/tutor 2턴</td></tr>
+<tr><td>첫 화면·API 응답</td><td>200, 0.28 s / 0.53 s</td><td>curl 1회(배포 직후)</td></tr>
+<tr><td>지도 열기</td><td>1,336 ms → 78 ms</td><td>local, 클릭~렌더 3 frame</td></tr>
+</table>
+<p>표 3. 검증 결과</p>
+
+<h1>3. 프롬프트 엔지니어링 과정</h1>
+<h2>3-1. 개발 프롬프트: Claude Code와 일하는 방식</h2>
+<p>개발은 Claude Code(Opus 5.5) 한 세션이 맡았고, 규칙은 프롬프트로 매번 말하지 않고 레포 <code>CLAUDE.md</code>와 전역 skill(issue·브랜치·PR, 단계 문서, 보고서 형식)에 적어 두었다. 결정이 필요한 곳에서는 AI가 선택지와 초안을 내고 사용자가 정하거나 위임했으며, 결과는 ADR로 남겼다(ADR-006·007은 "너 초안대로 정해"로 위임). 앱 본체는 사용자가 "루프 돌면서 로그인 필요할 때까지 진행해"로 맡겼고, frontend와 CI·문서는 Workflow 도구로 agent 2개가 병렬로 작성했다.</p>
+<p>표 4는 지도 UI를 고친 과정이다. 처음 요청은 느낌으로 말한 피드백이었고, AI가 이를 측정할 수 있는 규칙으로 바꾼 뒤 그 규칙을 테스트로 먼저 고정했다(TDD).</p>
+<table>
+<tr><th>사용자 프롬프트</th><th>AI가 바꾼 규칙</th><th>검증</th></tr>
+<tr><td>"직선에 같은 위치 노드, 완벽한 원… 지도처럼 흐트려놔"</td><td>가지 휨·노드 간격을 role id seed 난수로, 같은 입력엔 같은 모양</td><td>휨 &gt; 8, leaf 반경 차 ±45 테스트</td></tr>
+<tr><td>"서브간선 길이가 동일한 게 문제야, 0/8은 길게 0/4는 짧게"</td><td>잔가지 길이 = log2(1+항목 수) 비례, 상한 64</td><td>큰 section/작은 section 길이 비 &gt; 1.8</td></tr>
+<tr><td>"너무 깨끗해, 옛날 지도 느낌이 안 나"(Norwich 고지도 이미지 첨부)</td><td>잉크 번짐 filter, 해칭, cartouche, 축척, 종이 얼룩</td><td>화면 캡처로 확인</td></tr>
+<tr><td>"정보량 누르면 보이게 해서 렉 좀 줄여줘"</td><td>label은 고른 가지만, 노드별 filter 198 → 1개</td><td>지도 열기 1,336 → 78 ms</td></tr>
+</table>
+<p>표 4. 지도 UI 프롬프트와 결과</p>
+<p>배운 점은 두 가지다. 참고 이미지를 같이 준 요청은 한 번에 방향이 맞았고, "렉"처럼 원인을 모르는 요청은 AI가 먼저 측정하게 하니 원인(필터 198개)이 바로 드러났다.</p>
+
+<h2>3-2. 제품 프롬프트: 앱 안의 Claude</h2>
+<p>앱이 Claude를 부르는 곳은 두 군데다. 두 프롬프트 모두 출력 형식을 JSON schema(structured output)로 고정해서 파싱 실패를 없앴고, 거절(refusal)에 대비해 server-side fallback을 켰다.</p>
+<ul>
+<li>AI 제안: 처음엔 글에 단어만 나와도 항목을 제안할 위험이 있어 "공부했거나 사용했거나 설명한 경우만, 지나가며 언급한 것은 제외"를 명시했다. 또 모델이 목록에 없는 id를 내도 서버가 그 직업의 항목 id로 걸러낸다.</li>
+<li>AI 문답: "질문은 한 번에 하나, 개념 다음에 실무 질문", "정답 한 번으로는 통과가 아님"을 넣었다. 실제 배포본 호출에서 AI는 첫 정답 뒤에도 통과를 주지 않고 실무 질문(메서드와 상태 코드 선택)으로 넘어갔다.</li>
+<li>프롬프트만 믿지 않는 장치: 통과 판단은 응답의 <code>passed</code> 값일 뿐 서버는 DB에 쓰지 않고, 학습자 답이 없으면 서버가 <code>passed</code>를 false로 덮는다. 둘 다 테스트로 고정했다.</li>
+</ul>
+
+<h1>4. 트러블슈팅 및 위기 극복</h1>
+<p>표 5는 개발 중 만난 주요 오류다. 증상, 원인, 해결 순으로 정리했다.</p>
+<table>
+<tr><th>증상</th><th>원인</th><th>해결</th></tr>
+<tr><td>dev server가 "wrangler.jsonc는 있는데 cloudflare.config.ts가 없다"며 시작 안 됨</td><td>@cloudflare/vite-plugin 2.x가 설정 파일 형식을 바꿈</td><td>^1.72.2로 1.x에 묶음(커밋 3981010)</td></tr>
+<tr><td>tsc가 test DB 코드의 URL 타입 충돌(TS2345)</td><td>workers-types와 node 타입이 URL을 따로 정의</td><td><code>fileURLToPath(new URL(...).href)</code>로 통일</td></tr>
+<tr><td>AI 제안이 SDK 인증 오류로 실패</td><td>key 없이 호출</td><td>테스트 먼저 쓰고 key 없으면 503과 설명 메시지</td></tr>
+<tr><td>local에서 "no such table: families"</td><td>database_id를 바꾸자 새 local D1 파일 생성</td><td>schema·seed 재적재(npm run db:local)</td></tr>
+<tr><td>지도가 넓은 모니터에서 손바닥만 하게 보임</td><td>지도 높이를 화면 높이 - 230 px로 제한</td><td>칸 너비를 채우고 최대 1,600 px</td></tr>
+<tr><td>지도 조작이 느림</td><td>노드마다 SVG filter 198개, label 109개 상시 렌더</td><td>filter 1개, label은 고른 가지만(1,336 → 78 ms)</td></tr>
+<tr><td>배포 직후 이전 화면이 보임</td><td>Cloudflare edge cache</td><td>번들 이름이 바뀔 때까지 10 s 간격으로 확인</td></tr>
+<tr><td>시연 녹화가 AI 문답 통과 실패로 중단</td><td>미리 쓴 답 4개가 AI의 새 질문(로그인 흐름)과 맞지 않음</td><td>질문 키워드로 답을 고르게 바꿔 재녹화, 답 2개에 통과</td></tr>
+</table>
+<p>표 5. 주요 오류와 해결</p>
+<h2>4-1. 위기: 마감 이틀 전 stack 미정</h2>
+<p>2026-12-13 기준으로 기획과 문서는 있었지만 배포 방식과 stack이 정해지지 않았고 코드는 없었다. 결정마다 AI가 비교와 초안을 내고 사용자가 빠르게 정하는 방식으로 12-13~14 이틀 동안 ADR 5건(004~008)을 확정했다. 이후 API는 테스트를 먼저 쓰고 Claude 호출은 가짜 함수로 바꿔 끼울 수 있게 만들어, key가 없는 상태에서도 API 테스트 9개를 먼저 통과시켰다. 사용자가 key를 넣은 뒤에는 실제 호출 한 번으로 확인을 끝냈다.</p>
+<h2>4-2. 실수와 복구</h2>
+<p>AI가 커밋 4개를 브랜치를 만들지 않고 로컬 main에 올린 적이 있다. push 전에 발견해 커밋을 feature 브랜치로 옮기고 main을 원격 위치로 되돌렸다. 레포 규칙(main 직접 커밋 금지)을 AI도 어길 수 있어서, push 전에 브랜치를 확인하는 단계가 필요하다는 것을 알게 됐다.</p>
+
+<h1>5. 회고 및 학습 시사점</h1>
+<h2>5-1. 기술적으로 배운 것</h2>
+<ul>
+<li>서버리스: Worker 하나가 정적 파일과 API를 같이 내보내고, D1과 secret을 binding으로 받는다. 배포는 명령 하나(npm run deploy)였다.</li>
+<li>LLM 기능의 테스트: Claude 호출을 함수 타입(Suggester, Tutor)으로 분리하면 모델 없이도 라우팅·검증·권한 규칙을 테스트할 수 있다. 모델 응답이 매번 달라지는 부분은 실제 호출로 따로 확인했다.</li>
+<li>측정 먼저: 성능 요청은 수치를 재고 나서 고쳤다. 근거 없이 고쳤다면 필터가 아닌 다른 곳을 건드렸을 것이다.</li>
+</ul>
+<h2>5-2. AI 협업에서 배운 것</h2>
+<ul>
+<li>규칙은 프롬프트가 아니라 파일(CLAUDE.md, skill, ADR)에 둘 때 세션이 바뀌어도 유지된다.</li>
+<li>느낌으로 한 피드백도 AI가 측정 가능한 규칙과 테스트로 바꾸면 다음 수정에서 되돌아가지 않는다.</li>
+<li>AI 판단(통과 여부)은 매번 다르다. 시연 첫 시도가 실패한 것처럼, AI 판단을 쓰는 기능은 같은 입력에도 결과가 달라질 수 있음을 전제로 설계해야 한다.</li>
+</ul>
+<h2>5-3. 한계와 다음 단계</h2>
+<ul>
+<li>저장한 근거를 지우거나 고치는 기능이 없다.</li>
+<li>사용자 1인 전제라 로그인이 없다. 공개하려면 인증이 필요하다.</li>
+<li>root(CS Fundamentals)에는 전용 데이터가 없어 지금은 여러 직업이 공유하는 section을 보여준다.</li>
+<li>AI 문답 1턴에 약 5 s가 걸린다. streaming으로 바꾸면 체감 대기를 줄일 수 있다(측정 전 추정).</li>
+</ul>
+
+<h1>부록. 링크</h1>
+<ul>
+<li>배포본: https://atlas-odyssey.smeteor0213.workers.dev</li>
+<li>GitHub: https://github.com/seren-wib/atlas-odyssey (결정 기록 docs/adr/, 시연 scenario docs/demo/)</li>
+</ul>
+
+</body></html>
