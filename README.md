@@ -12,7 +12,7 @@ Entry for the CBNU CUVIC Vibe Coding Contest 2026 (individual).
 
 ## Status
 
-Planning stage. The tech stack is decided in the design phase.
+Planning stage. Stack: React + Vite on Cloudflare Workers with D1 (ADR-006, ADR-007).
 
 | Milestone | Date |
 | --- | --- |
