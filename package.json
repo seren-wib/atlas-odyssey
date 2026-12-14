@@ -1,0 +1,32 @@
+{
+  "name": "atlas-odyssey",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "seed:build": "node scripts/build-seed.mjs",
+    "db:local": "wrangler d1 execute atlas-odyssey --local --file db/schema.sql && wrangler d1 execute atlas-odyssey --local --file db/seed.sql",
+    "db:remote": "wrangler d1 execute atlas-odyssey --remote --file db/schema.sql && wrangler d1 execute atlas-odyssey --remote --file db/seed.sql",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}
