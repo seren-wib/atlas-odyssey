@@ -32,7 +32,7 @@ export const DEFAULT_RADIAL: RadialOptions = {
   outerRadius: 405,
   leafRadius: 455,
   maxVisible: 10,
-  sideOffset: 14,
+  sideOffset: 30,
   labelGap: 9,
 };
 
@@ -62,6 +62,8 @@ export interface NodeLayout extends Point {
   r: number;
   /** Point on the branch the node hangs from. */
   base: Point;
+  /** Control point of the curved twig from `base` to the node. */
+  twig: Point;
   label: Point;
   anchor: Anchor;
   box: Box;
@@ -194,7 +196,7 @@ export function layoutRadial(
     const radii: number[] = [];
     for (let k = 0; k < visible; k++) radii.push(o.innerRadius + step * (k + 0.5) + spread(rand, step * 0.28));
     const sides = radii.map((_, k) => (k % 2 === 0 ? 1 : -1) * (rand() < 0.2 ? -1 : 1));
-    const offsets = radii.map(() => o.sideOffset * (0.75 + rand() * 0.7));
+    const offsets = radii.map(() => o.sideOffset * (0.75 + rand() * 0.6));
 
     const path: PathPoint[] = [];
     const STEPS = 28;
@@ -252,14 +254,24 @@ export function layoutRadial(
       let fallback: NodeLayout | null = null;
       for (const side of [l.sides[k], -l.sides[k]]) {
         for (const extra of [0, 12, 26]) {
+          // Twigs grow forward along the branch and curve out to the node, like a real sprig.
+          const tangent = { x: normal.y, y: -normal.x };
           const off = l.offsets[k] * side;
-          const labelOff = (l.offsets[k] + o.labelGap + extra) * side;
-          const node = { x: round(base.x + normal.x * off), y: round(base.y + normal.y * off) };
-          const label = { x: round(base.x + normal.x * labelOff), y: round(base.y + normal.y * labelOff) };
+          const fwd = l.offsets[k] * 0.45;
+          const node = {
+            x: round(base.x + normal.x * off + tangent.x * fwd),
+            y: round(base.y + normal.y * off + tangent.y * fwd),
+          };
+          const twig = {
+            x: round(base.x + tangent.x * fwd * 1.1 + normal.x * off * 0.3),
+            y: round(base.y + tangent.y * fwd * 1.1 + normal.y * off * 0.3),
+          };
+          const labelOff = (o.labelGap + extra) * side;
+          const label = { x: round(node.x + normal.x * labelOff), y: round(node.y + normal.y * labelOff) };
           const anchor = anchorFor(normal.x * side);
           const box = labelBox(label, anchor, text);
           const dot = { x: node.x - 8, y: node.y - 8, w: 16, h: 16 };
-          const candidate: NodeLayout = { index: k, r: round(r), base: { x: base.x, y: base.y }, ...node, label, anchor, box, labelHidden: false };
+          const candidate: NodeLayout = { index: k, r: round(r), base: { x: base.x, y: base.y }, twig, ...node, label, anchor, box, labelHidden: false };
           fallback ??= candidate;
           if (!placed.some((p) => overlaps(p, box) || overlaps(p, dot))) {
             chosen = candidate;
@@ -294,6 +306,23 @@ export function wobblyRing(radius: number, seed: string, options: Partial<Radial
   return points;
 }
 
+/** Irregular closed outline around `center`, shaped like the islands on the family map. */
+export function islandOutline(center: Point, radius: number, seed: string): Point[] {
+  const rand = rng(seed);
+  const phases = [rand(), rand(), rand()].map((p) => p * Math.PI * 2);
+  const amps = [0.1 + rand() * 0.06, 0.05 + rand() * 0.04, 0.03 + rand() * 0.02];
+  const points: Point[] = [];
+  const N = 28;
+  for (let i = 0; i < N; i++) {
+    const t = (2 * Math.PI * i) / N;
+    const r =
+      radius *
+      (1 + amps[0] * Math.sin(2 * t + phases[0]) + amps[1] * Math.sin(3 * t + phases[1]) + amps[2] * Math.sin(5 * t + phases[2]));
+    points.push({ x: round(center.x + Math.cos(t) * r), y: round(center.y + Math.sin(t) * r) });
+  }
+  return points;
+}
+
 /** Smooth SVG path through the points (quadratic curves through midpoints). */
 export function pathD(points: Point[], closed = false): string {
   if (points.length === 0) return "";
@@ -319,7 +348,7 @@ export function pathD(points: Point[], closed = false): string {
 }
 
 /** Square viewBox that fits every branch including leaf labels. */
-export function radialViewBox(options: Partial<RadialOptions> = {}, margin = 135): string {
+export function radialViewBox(options: Partial<RadialOptions> = {}, margin = 180): string {
   const o = { ...DEFAULT_RADIAL, ...options };
   const r = o.leafRadius + margin;
   return `${o.cx - r} ${o.cy - r} ${r * 2} ${r * 2}`;
