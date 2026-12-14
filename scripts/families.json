@@ -1,0 +1,7 @@
+[
+  { "id": "ai-data", "name": "AI·Data", "roles": ["ai-engineer", "machine-learning", "mlops", "ai-data-scientist", "data-engineer", "data-analyst", "bi-analyst", "postgresql-dba"] },
+  { "id": "web-mobile", "name": "Web·Mobile", "roles": ["frontend", "backend", "full-stack", "android", "ios", "qa", "blockchain", "forward-deployed-engineer"] },
+  { "id": "infra-security", "name": "Infra·Security", "roles": ["devops", "devsecops", "cyber-security", "network-engineer", "software-architect"] },
+  { "id": "game", "name": "Game", "roles": ["game-developer", "server-side-game-developer"] },
+  { "id": "product-people", "name": "Product·People", "roles": ["product-manager", "product-design", "ux-design", "engineering-manager", "devrel", "technical-writer"] }
+]
