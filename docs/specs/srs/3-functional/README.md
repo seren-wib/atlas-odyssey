@@ -1,16 +1,18 @@
 ## 3. Functional Requirements
 
 <!-- 영역마다 file 하나: <번호>-<area>.md. -->
-<!-- FR 하나에 기능 하나. view/edit, add/edit/delete, start/stop, list/filter는 FR을 나눈다. -->
 
-<!-- web·app 공통 점검. 항목마다 FR로 넣거나, 빼면 "항목: 뺌. <이유>" 한 줄을 이 파일에 남긴다. -->
-<!-- authentication: 가입, login, logout, password 재설정, 탈퇴 -->
-<!-- authorization: 누가 무엇을 보고, 추가하고, 고치고, 지우는지 -->
-<!-- data: 입력 validation, 목록의 search·sort·pagination, 삭제 후 복구 -->
-<!-- 예외 흐름: network 실패, 중복 제출, 빈 화면, error message -->
-
-<!-- 차수 있으면 영역 뒤에 차수 열을 추가한다. -->
+- authentication: 뺌. 사용자가 seren-wib 1인이라 login이 없다(ADR-007).
+- authorization: 뺌. 같은 이유로 권한 구분이 없다.
+- 근거 수정·삭제: 뺌. 이번 범위에서 구현하지 않았다. 잘못 저장한 근거는 D1에서 직접 지운다. 다음 차수 후보다.
+- 목록 search·sort·pagination: 뺌. 지도와 학습 순서가 목록을 대신한다.
+- 예외 흐름: FR-3, FR-11, FR-13, FR-18, FR-19로 넣었다.
 
 | file | 영역 | ID 범위 |
 | --- | --- | --- |
-| [1-<area>.md](1-<area>.md) | <area> | FR-1 ~ |
+| [1-map.md](1-map.md) | 지도 | FR-1 ~ FR-5 |
+| [2-route.md](2-route.md) | 학습 순서 | FR-6 ~ FR-8 |
+| [3-evidence.md](3-evidence.md) | section과 직접 기록 | FR-9 ~ FR-11 |
+| [4-suggest.md](4-suggest.md) | AI 제안 | FR-12 ~ FR-14 |
+| [5-tutor.md](5-tutor.md) | AI 문답 | FR-15 ~ FR-18 |
+| [6-common.md](6-common.md) | 공통 | FR-19 |
