@@ -87,3 +87,21 @@ export interface EvidenceResponse {
 export interface ErrorResponse {
   error: string;
 }
+
+/** One turn of the AI tutor conversation about a single item. */
+export interface TutorMessage {
+  role: "tutor" | "learner";
+  text: string;
+}
+
+/** POST /api/tutor body: the conversation so far; empty to get the first question. */
+export interface TutorRequest {
+  itemId: number;
+  messages: TutorMessage[];
+}
+
+/** The tutor's next turn. passed only reports the judgement; saving is the learner's click. */
+export interface TutorResponse {
+  reply: string;
+  passed: boolean;
+}
