@@ -1,93 +1,126 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RADIAL, layoutRadial, radialViewBox, shortLabel, spokeAngle } from "../src/lib/radial";
+import {
+  DEFAULT_RADIAL,
+  labelBox,
+  layoutRadial,
+  pathD,
+  radialViewBox,
+  shortLabel,
+  wobblyRing,
+  type SpokeInput,
+} from "../src/lib/radial";
 
-const dist = (x: number, y: number) =>
-  Math.hypot(x - DEFAULT_RADIAL.cx, y - DEFAULT_RADIAL.cy);
+const { cx, cy } = DEFAULT_RADIAL;
+const dist = (p: { x: number; y: number }) => Math.hypot(p.x - cx, p.y - cy);
+
+const eight: SpokeInput[] = Array.from({ length: 8 }, (_, i) => ({
+  roleId: `role-${i}`,
+  sectionTitles: Array.from({ length: 12 }, (_, k) => `Section title number ${k} of role ${i}`),
+}));
 
 describe("layoutRadial", () => {
   it("returns nothing for no roles", () => {
     expect(layoutRadial([])).toEqual([]);
   });
 
-  it("spreads spokes evenly and starts at the top", () => {
-    const spokes = layoutRadial([
-      { roleId: "a", sectionCount: 1 },
-      { roleId: "b", sectionCount: 1 },
-      { roleId: "c", sectionCount: 1 },
-      { roleId: "d", sectionCount: 1 },
-    ]);
-    expect(spokes.map((s) => s.roleId)).toEqual(["a", "b", "c", "d"]);
-    // First leaf straight up, second to the right (clockwise in screen coordinates).
-    expect(spokes[0].leaf).toEqual({ x: 500, y: 500 - DEFAULT_RADIAL.leafRadius });
-    expect(spokes[1].leaf).toEqual({ x: 500 + DEFAULT_RADIAL.leafRadius, y: 500 });
-    expect(spokes[1].angle - spokes[0].angle).toBeCloseTo(Math.PI / 2);
-    expect(spokes[1].leafAnchor).toBe("start");
-    expect(spokes[3].leafAnchor).toBe("end");
-    expect(spokes[0].leafAnchor).toBe("middle");
+  it("is deterministic for the same roles", () => {
+    expect(layoutRadial(eight)).toEqual(layoutRadial(eight));
   });
 
-  it("places sections in order, moving outward, between inner and outer radius", () => {
-    const [spoke] = layoutRadial([{ roleId: "a", sectionCount: 5 }]);
+  it("bends each branch instead of drawing a straight line", () => {
+    for (const spoke of layoutRadial(eight)) {
+      const { start, leaf, path } = spoke;
+      const len = Math.hypot(leaf.x - start.x, leaf.y - start.y);
+      // Largest distance of a path point from the straight chord start -> leaf.
+      const bulge = Math.max(
+        ...path.map((p) => Math.abs((leaf.x - start.x) * (start.y - p.y) - (start.x - p.x) * (leaf.y - start.y)) / len),
+      );
+      expect(bulge).toBeGreaterThan(8);
+    }
+  });
+
+  it("varies leaf distance and angle gaps like a hand-drawn map", () => {
+    const spokes = layoutRadial(eight);
+    const radii = spokes.map((s) => dist(s.leaf));
+    expect(new Set(radii.map((r) => Math.round(r))).size).toBeGreaterThan(1);
+    for (const r of radii) {
+      expect(r).toBeGreaterThan(DEFAULT_RADIAL.leafRadius - 45);
+      expect(r).toBeLessThan(DEFAULT_RADIAL.leafRadius + 45);
+    }
+    // No branch lies exactly horizontal, where labels collide along the line.
+    for (const s of spokes) expect(Math.abs(Math.sin(s.angle))).toBeGreaterThan(0.08);
+  });
+
+  it("keeps sections in order, moving outward", () => {
+    const [spoke] = layoutRadial([{ roleId: "a", sectionTitles: ["a", "b", "c", "d", "e"] }]);
     expect(spoke.nodes.map((n) => n.index)).toEqual([0, 1, 2, 3, 4]);
-    const radii = spoke.nodes.map((n) => dist(n.base.x, n.base.y));
+    const radii = spoke.nodes.map((n) => dist(n.base));
     for (let i = 1; i < radii.length; i++) expect(radii[i]).toBeGreaterThan(radii[i - 1]);
-    expect(radii[0]).toBeGreaterThan(DEFAULT_RADIAL.innerRadius);
-    expect(radii[radii.length - 1]).toBeLessThan(DEFAULT_RADIAL.outerRadius);
-    expect(spoke.hiddenCount).toBe(0);
-    expect(spoke.toggle).toBeNull();
+    expect(radii[0]).toBeGreaterThan(DEFAULT_RADIAL.innerRadius - 5);
   });
 
-  it("alternates nodes on both sides of the spoke", () => {
-    const [spoke] = layoutRadial([{ roleId: "a", sectionCount: 2 }]);
-    // Spoke points up, so the side offset is horizontal.
-    expect(spoke.nodes[0].x).toBeGreaterThan(spoke.nodes[0].base.x);
-    expect(spoke.nodes[1].x).toBeLessThan(spoke.nodes[1].base.x);
-    expect(spoke.nodes[0].anchor).toBe("start");
-    expect(spoke.nodes[1].anchor).toBe("end");
+  it("never draws two visible labels on top of each other", () => {
+    const boxes = layoutRadial(eight)
+      .flatMap((s) => s.nodes)
+      .filter((n) => !n.labelHidden)
+      .map((n) => n.box);
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const b = boxes[j];
+        const overlap = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        expect(overlap, `label ${i} overlaps ${j}`).toBe(false);
+      }
+    }
+    // Most labels still show.
+    expect(boxes.length).toBeGreaterThan(eight.length * 10 * 0.6);
   });
 
-  it("caps a long spoke at 10 sections with a +N tag", () => {
-    const [spoke] = layoutRadial([{ roleId: "a", sectionCount: 17 }]);
-    expect(spoke.nodes).toHaveLength(10);
-    expect(spoke.hiddenCount).toBe(7);
-    expect(spoke.toggle).not.toBeNull();
-    const last = spoke.nodes[9];
-    expect(dist(spoke.toggle!.x, spoke.toggle!.y)).toBeGreaterThan(dist(last.base.x, last.base.y));
-  });
-
-  it("shows every section of an expanded spoke and keeps a collapse tag", () => {
-    const spokes = layoutRadial(
-      [
-        { roleId: "a", sectionCount: 17 },
-        { roleId: "b", sectionCount: 12 },
-      ],
-      new Set(["a"]),
-    );
-    expect(spokes[0].nodes).toHaveLength(17);
-    expect(spokes[0].hiddenCount).toBe(0);
-    expect(spokes[0].toggle).not.toBeNull();
-    expect(spokes[1].nodes).toHaveLength(10);
-    expect(spokes[1].hiddenCount).toBe(2);
+  it("caps a long spoke at 10 sections with a +N tag and expands on request", () => {
+    const spoke = { roleId: "a", sectionTitles: Array.from({ length: 14 }, (_, i) => `s${i}`) };
+    const [collapsed] = layoutRadial([spoke]);
+    expect(collapsed.nodes).toHaveLength(10);
+    expect(collapsed.hiddenCount).toBe(4);
+    expect(collapsed.toggle).not.toBeNull();
+    const [open] = layoutRadial([spoke], new Set(["a"]));
+    expect(open.nodes).toHaveLength(14);
+    expect(open.hiddenCount).toBe(0);
+    expect(open.toggle).not.toBeNull();
   });
 
   it("keeps exactly 10 sections without a tag", () => {
-    const [spoke] = layoutRadial([{ roleId: "a", sectionCount: 10 }]);
+    const [spoke] = layoutRadial([{ roleId: "a", sectionTitles: Array.from({ length: 10 }, (_, i) => `s${i}`) }]);
     expect(spoke.nodes).toHaveLength(10);
     expect(spoke.toggle).toBeNull();
   });
 });
 
 describe("helpers", () => {
-  it("spokeAngle handles a single spoke", () => {
-    expect(spokeAngle(0, 1)).toBeCloseTo(-Math.PI / 2);
+  it("wobblyRing is a closed path whose radius varies a little", () => {
+    const points = wobblyRing(300, "seed");
+    const radii = points.map(dist);
+    expect(Math.max(...radii) - Math.min(...radii)).toBeGreaterThan(5);
+    for (const r of radii) expect(Math.abs(r - 300) / 300).toBeLessThan(0.08);
+    expect(pathD(points, true).endsWith("Z")).toBe(true);
+  });
+
+  it("labelBox grows with text length and respects the anchor", () => {
+    const short = labelBox({ x: 100, y: 100 }, "start", "abc");
+    const long = labelBox({ x: 100, y: 100 }, "start", "abcdefghijkl");
+    expect(long.w).toBeGreaterThan(short.w);
+    expect(short.x).toBe(100);
+    expect(labelBox({ x: 100, y: 100 }, "end", "abc").x + short.w).toBeCloseTo(100);
   });
 
   it("radialViewBox is a square around the center", () => {
-    expect(radialViewBox({}, 100)).toBe("-30 -30 1060 1060");
+    const [x, y, w, h] = radialViewBox().split(" ").map(Number);
+    expect(w).toBe(h);
+    expect(x + w / 2).toBe(cx);
+    expect(y + h / 2).toBe(cy);
   });
 
   it("shortLabel truncates long text", () => {
-    expect(shortLabel("Docker")).toBe("Docker");
-    expect(shortLabel("Patterns & Design Principles", 10)).toBe("Patterns …");
+    expect(shortLabel("short")).toBe("short");
+    expect(shortLabel("a very long section title here", 10)).toBe("a very lo…");
   });
 });
