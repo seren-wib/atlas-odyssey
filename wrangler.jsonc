@@ -12,8 +12,7 @@
     {
       "binding": "DB",
       "database_name": "atlas-odyssey",
-      // Replace with the id that `wrangler d1 create atlas-odyssey` prints.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "faf73554-71bf-46c6-bd9f-238ef6951eb3"
     }
   ]
 }
