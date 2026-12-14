@@ -1,5 +1,5 @@
 import type { RoleBranch } from "../../shared/types";
-import { learningRoute, sharedSections } from "../lib/route";
+import { learningRoute, nextStep, sharedSections } from "../lib/route";
 
 /** Leaf panel: the role's sections in roadmap order. */
 export function RoutePanel({
@@ -15,6 +15,7 @@ export function RoutePanel({
 }) {
   const parts = learningRoute(role);
   const evidenced = role.sections.filter((s) => s.evidencedCount > 0).length;
+  const next = nextStep(role);
   return (
     <aside className="panel" aria-label={`${role.title} 학습 순서`}>
       <div className="panel-crumb">학습 순서</div>
@@ -22,6 +23,13 @@ export function RoutePanel({
       <div className="panel-meta">
         section {role.sections.length} · 근거 있는 section {evidenced}
       </div>
+      {next ? (
+        <button type="button" className="ink-button" onClick={() => onOpenSection(next.section.id, role.id)}>
+          {next.order === 1 ? "1단계부터 시작" : `${next.order}단계 이어서`} · {next.section.title}
+        </button>
+      ) : (
+        <p className="hint">모든 단계를 마쳤어요.</p>
+      )}
       {parts.map((part, i) => (
         <section key={`${i}-${part.partTitle}`} className="route-part">
           <h3 className="route-part-title">{part.partTitle}</h3>

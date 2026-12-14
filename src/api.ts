@@ -8,6 +8,8 @@ import type {
   SuggestRequest,
   SuggestResponse,
   TreeResponse,
+  TutorRequest,
+  TutorResponse,
 } from "../shared/types";
 
 /** Thrown for any non-2xx response; message is the API's {error} text when present. */
@@ -58,6 +60,8 @@ export const getSection = (sectionId: number) =>
 
 export const postSuggest = (body: SuggestRequest) =>
   postJson<SuggestResponse>("/api/suggest", body);
+
+export const postTutor = (body: TutorRequest) => postJson<TutorResponse>("/api/tutor", body);
 
 export const postEvidence = (body: EvidenceRequest) =>
   postJson<EvidenceResponse>("/api/evidence", body);

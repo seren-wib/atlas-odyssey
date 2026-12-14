@@ -40,3 +40,9 @@ export function sharedSections(roles: Pick<RoleBranch, "id" | "title" | "section
     .filter((x) => x.roles.length >= 2)
     .sort((a, b) => b.roles.length - a.roles.length || a.title.localeCompare(b.title));
 }
+
+/** Where to continue: the first section that still has items without evidence. */
+export function nextStep(role: Pick<RoleBranch, "sections">): { order: number; section: SectionNode } | null {
+  const index = role.sections.findIndex((s) => s.evidencedCount < s.itemCount);
+  return index < 0 ? null : { order: index + 1, section: role.sections[index] };
+}

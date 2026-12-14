@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { SectionResponse } from "../../shared/types";
 import { errorMessage, getSection, postEvidence } from "../api";
 import { manualEvidence } from "../lib/evidence";
+import { TutorChat } from "./TutorChat";
 
 interface Props {
   sectionId: number;
@@ -21,6 +22,7 @@ function formatDate(iso: string): string {
 /** "익혔어" form for one item: the learner writes the evidence, nothing is saved without it. */
 function MarkLearned({ itemId, onSaved }: { itemId: number; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
+  const [tutoring, setTutoring] = useState(false);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,11 +42,17 @@ function MarkLearned({ itemId, onSaved }: { itemId: number; onSaved: () => void 
       .finally(() => setSaving(false));
   };
 
+  if (tutoring) return <TutorChat itemId={itemId} onSaved={onSaved} onClose={() => setTutoring(false)} />;
   if (!open) {
     return (
-      <button type="button" className="outline-button small mark-button" onClick={() => setOpen(true)}>
-        익혔어 · 근거 남기기
-      </button>
+      <div className="mark-actions mark-button">
+        <button type="button" className="ink-button" onClick={() => setTutoring(true)}>
+          AI랑 학습
+        </button>
+        <button type="button" className="outline-button small" onClick={() => setOpen(true)}>
+          익혔어 · 근거 남기기
+        </button>
+      </div>
     );
   }
   return (
