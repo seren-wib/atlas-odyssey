@@ -80,6 +80,12 @@ describe("POST /api/suggest", () => {
     ]);
   });
 
+  it("returns 503 when the API key is not set", async () => {
+    const env = { DB: createTestDb(), ANTHROPIC_API_KEY: "" };
+    const res = await call("/api/suggest", post({ roleId: "devops", text: "docker" }), noSuggester, env);
+    expect(res.status).toBe(503);
+  });
+
   it("rejects empty text", async () => {
     const res = await call("/api/suggest", post({ roleId: "devops", text: "  " }));
     expect(res.status).toBe(400);
