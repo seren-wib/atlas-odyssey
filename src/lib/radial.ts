@@ -28,9 +28,9 @@ export interface RadialOptions {
 export const DEFAULT_RADIAL: RadialOptions = {
   cx: 500,
   cy: 500,
-  innerRadius: 125,
-  outerRadius: 405,
-  leafRadius: 455,
+  innerRadius: 140,
+  outerRadius: 480,
+  leafRadius: 530,
   maxVisible: 10,
   sideOffset: 30,
   labelGap: 13,
@@ -128,8 +128,8 @@ function anchorFor(dx: number): Anchor {
   return "middle";
 }
 
-const CHAR_W = 5.9;
-const LABEL_H = 13;
+const CHAR_W = 6.9;
+const LABEL_H = 16;
 
 /** Estimated box of an 11px label drawn at `at` with the given anchor. */
 export function labelBox(at: Point, anchor: Anchor, text: string): Box {
@@ -355,11 +355,12 @@ export function pathD(points: Point[], closed = false): string {
   return `${d} L${last.x} ${last.y}`;
 }
 
-/** Square viewBox that fits every branch including leaf labels. */
-export function radialViewBox(options: Partial<RadialOptions> = {}, margin = 180): string {
+/** ViewBox centered on the root; wider than tall so leaf titles on the left and right fit. */
+export function radialViewBox(options: Partial<RadialOptions> = {}, margin = 130, sideMargin = 300): string {
   const o = { ...DEFAULT_RADIAL, ...options };
-  const r = o.leafRadius + margin;
-  return `${o.cx - r} ${o.cy - r} ${r * 2} ${r * 2}`;
+  const ry = o.leafRadius + margin;
+  const rx = o.leafRadius + sideMargin;
+  return `${o.cx - rx} ${o.cy - ry} ${rx * 2} ${ry * 2}`;
 }
 
 /** Shorten a label for the map; the full text goes into a tooltip. */

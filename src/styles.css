@@ -326,12 +326,13 @@ button {
 
 /* ---------- Radial SVG ---------- */
 
+/* The map takes the full width of its column, up to 1600px; scroll to see all of it. */
 .radial {
   display: block;
   width: 100%;
-  max-height: calc(100vh - 230px);
-  min-height: 480px;
-  margin-top: 8px;
+  max-width: 1600px;
+  height: auto;
+  margin: 8px auto 0;
 }
 
 .radial .ring {
@@ -486,7 +487,7 @@ button {
 .section-label {
   font-family: var(--serif-title);
   font-style: italic;
-  font-size: 12px;
+  font-size: 14px;
   fill: var(--ink);
   pointer-events: none;
 }
@@ -558,12 +559,12 @@ button {
 
 .leaf-count {
   font-family: var(--serif-title);
-  font-size: 14px;
+  font-size: 16px;
   fill: var(--ink);
 }
 
 .leaf-title {
-  font-size: 20px;
+  font-size: 24px;
   fill: var(--ink);
 }
 
@@ -597,7 +598,7 @@ button {
 }
 
 .root-title {
-  font-size: 14px;
+  font-size: 16px;
   fill: var(--ink);
 }
 

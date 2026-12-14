@@ -144,9 +144,9 @@ describe("helpers", () => {
     expect(labelBox({ x: 100, y: 100 }, "end", "abc").x + short.w).toBeCloseTo(100);
   });
 
-  it("radialViewBox is a square around the center", () => {
+  it("radialViewBox is centered and wider than tall for side labels", () => {
     const [x, y, w, h] = radialViewBox().split(" ").map(Number);
-    expect(w).toBe(h);
+    expect(w).toBeGreaterThan(h);
     expect(x + w / 2).toBe(cx);
     expect(y + h / 2).toBe(cy);
   });
