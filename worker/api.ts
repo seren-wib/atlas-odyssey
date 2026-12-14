@@ -6,6 +6,9 @@ import type {
   SectionResponse,
   SuggestRequest,
   TreeResponse,
+  TutorMessage,
+  TutorRequest,
+  TutorResponse,
 } from "../shared/types";
 
 export interface Env {
@@ -29,13 +32,35 @@ export interface RawSuggestion {
 /** Reads pasted text and proposes evidence for the given items. Swapped for a fake in tests. */
 export type Suggester = (text: string, items: CandidateItem[], env: Env) => Promise<RawSuggestion[]>;
 
+export interface TutorItem {
+  id: number;
+  name: string;
+  description: string;
+  sectionTitle: string;
+  roleTitle: string;
+}
+
+/** Asks the next question about one item and judges whether the learner passed. Swapped for a fake in tests. */
+export type Tutor = (item: TutorItem, messages: TutorMessage[], env: Env) => Promise<TutorResponse>;
+
 const MAX_TEXT_LENGTH = 50_000;
+const MAX_TUTOR_TURNS = 30;
+const MAX_TUTOR_TEXT = 4_000;
+
+const noTutor: Tutor = async () => {
+  throw new Error("tutor is not configured");
+};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 const error = (message: string, status: number) => json({ error: message } satisfies ErrorResponse, status);
 
-export async function handleApi(request: Request, env: Env, suggester: Suggester): Promise<Response> {
+export async function handleApi(
+  request: Request,
+  env: Env,
+  suggester: Suggester,
+  tutor: Tutor = noTutor,
+): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   try {
@@ -51,6 +76,25 @@ export async function handleApi(request: Request, env: Env, suggester: Suggester
     if (request.method === "GET" && m) {
       const section = await getSection(env.DB, Number(m[1]));
       return section ? json(section) : error("section not found", 404);
+    }
+
+    if (request.method === "POST" && path === "/api/tutor") {
+      const body = (await request.json().catch(() => null)) as TutorRequest | null;
+      const messages = Array.isArray(body?.messages) ? body.messages : null;
+      const valid =
+        body &&
+        Number.isInteger(body.itemId) &&
+        messages &&
+        messages.length <= MAX_TUTOR_TURNS &&
+        messages.every((m) => (m?.role === "tutor" || m?.role === "learner") && typeof m.text === "string" && m.text.trim() && m.text.length <= MAX_TUTOR_TEXT) &&
+        (messages.length === 0 || messages[messages.length - 1].role === "learner");
+      if (!valid) return error("itemId and a conversation ending with the learner are required", 400);
+      if (!env.ANTHROPIC_API_KEY) return error("ANTHROPIC_API_KEY is not set (.dev.vars locally, wrangler secret in production)", 503);
+      const item = await tutorItem(env.DB, body.itemId);
+      if (!item) return error("item not found", 404);
+      const turn = await tutor(item, messages, env);
+      // No learner answer yet means nothing to judge.
+      return json({ reply: turn.reply, passed: messages.length > 0 && turn.passed } satisfies TutorResponse);
     }
 
     if (request.method === "POST" && path === "/api/suggest") {
@@ -166,6 +210,17 @@ async function getSection(db: D1Database, sectionId: number): Promise<SectionRes
     })),
     sameTitleIn,
   };
+}
+
+async function tutorItem(db: D1Database, itemId: number): Promise<TutorItem | null> {
+  return db
+    .prepare(
+      `SELECT i.id, i.name, i.description, s.title AS sectionTitle, r.title AS roleTitle
+       FROM items i JOIN sections s ON s.id = i.section_id JOIN roles r ON r.id = s.role_id
+       WHERE i.id = ?`,
+    )
+    .bind(itemId)
+    .first<TutorItem>();
 }
 
 async function roleItems(db: D1Database, roleId: string): Promise<(CandidateItem & { sectionId: number })[]> {
