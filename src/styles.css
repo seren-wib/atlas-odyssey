@@ -52,7 +52,6 @@ button {
   box-shadow:
     inset 0 0 60px rgba(70, 40, 10, 0.5),
     inset 0 0 220px rgba(110, 70, 25, 0.45);
-  background-attachment: fixed;
   background-image:
     var(--stain),
     var(--grain),
@@ -355,7 +354,6 @@ button {
   stroke: var(--ink);
   stroke-width: 5.5;
   stroke-linecap: round;
-  filter: url(#ink-rough);
 }
 
 .radial .branch-core {
@@ -411,15 +409,6 @@ button {
 .radial .island-hatch {
   stroke: none;
   pointer-events: none;
-}
-
-.radial .twig,
-.radial .ring,
-.section-node .dot,
-.leaf-disc,
-.root-disc,
-.radial .contour {
-  filter: url(#ink-rough);
 }
 
 .radial .trail {
