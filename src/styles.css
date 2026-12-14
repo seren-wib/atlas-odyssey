@@ -288,7 +288,8 @@ button {
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  /* Same island outline as the map nodes. */
+  border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%;
   border: 1.5px solid var(--ink-soft);
 }
 
@@ -348,8 +349,21 @@ button {
 }
 
 .radial .twig {
+  fill: none;
   stroke: var(--ink-soft);
   stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.radial .contour {
+  fill: none;
+  stroke: rgba(94, 69, 41, 0.5);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.radial .contour.faint {
+  stroke: rgba(94, 69, 41, 0.28);
 }
 
 .section-node {
