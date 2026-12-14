@@ -14,6 +14,9 @@
   --serif-display: "IM Fell English SC", "IM Fell English", Georgia, serif;
   --serif-title: "IM Fell English", Georgia, serif;
   --serif-body: "Gowun Batang", "Nanum Myeongjo", Georgia, serif;
+  /* Old paper textures shared by the page, panels and buttons. */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.19  0 0 0 0 0.07  0 0 0 0.3 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  --stain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1100' height='1100'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.0045' numOctaves='4' seed='19'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.26  0 0 0 0 0.09  0 0 0 1.5 -0.66'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
 }
 
 * {
@@ -25,6 +28,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--serif-body);
+  /* Slight ink bleed on printed text. */
+  text-shadow: 0 0 0.7px rgba(58, 42, 26, 0.45);
 }
 
 button {
@@ -43,10 +48,22 @@ button {
   min-height: 100vh;
   padding: 16px;
   background-color: var(--paper);
+  /* Burnt, darkened edges. */
+  box-shadow:
+    inset 0 0 60px rgba(70, 40, 10, 0.5),
+    inset 0 0 220px rgba(110, 70, 25, 0.45);
+  background-attachment: fixed;
   background-image:
+    var(--stain),
+    var(--grain),
+    /* Foxing spots. */
+    radial-gradient(circle at 8% 64%, rgba(120, 70, 20, 0.22), transparent 3%),
+    radial-gradient(circle at 91% 34%, rgba(120, 70, 20, 0.18), transparent 2.5%),
+    radial-gradient(circle at 63% 92%, rgba(120, 70, 20, 0.2), transparent 3.5%),
     radial-gradient(ellipse at 18% 22%, rgba(150, 100, 40, 0.18), transparent 38%),
     radial-gradient(ellipse at 82% 78%, rgba(150, 100, 40, 0.2), transparent 42%),
     radial-gradient(ellipse at 70% 15%, rgba(120, 80, 30, 0.1), transparent 30%);
+  background-size: 1100px 1100px, 240px 240px, auto, auto, auto, auto, auto, auto;
 }
 
 .screen {
@@ -121,7 +138,8 @@ button {
   gap: 8px;
   text-align: center;
   cursor: pointer;
-  background: var(--paper-light);
+  background: var(--stain), var(--grain), var(--paper-light);
+  background-size: 700px 700px, 240px 240px, auto;
   border: 2px solid var(--ink);
   /* Contour lines around the coast. */
   box-shadow:
@@ -235,9 +253,10 @@ button {
   min-height: 40px;
   padding: 8px 16px;
   border: 1.5px solid var(--ink);
-  background: var(--ink);
+  background: var(--grain), var(--ink);
   color: var(--paper);
   font-weight: 700;
+  text-shadow: none;
   cursor: pointer;
 }
 
@@ -331,9 +350,74 @@ button {
 }
 
 .radial .branch {
-  stroke: var(--ink-soft);
-  stroke-width: 1.6;
+  stroke: var(--ink);
+  stroke-width: 5.5;
   stroke-linecap: round;
+  filter: url(#ink-rough);
+}
+
+.radial .branch-core {
+  fill: none;
+  stroke: var(--paper-light);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Old printed map: frame, cartouche and scale bar. */
+.radial .frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.radial .frame.thin {
+  stroke-width: 1.2;
+}
+
+.radial .cartouche-small {
+  font-family: var(--serif-title);
+  font-style: italic;
+  font-size: 24px;
+  fill: var(--ink);
+}
+
+.radial .cartouche-title {
+  font-family: var(--serif-display);
+  font-size: 46px;
+  letter-spacing: 2px;
+  fill: var(--ink);
+}
+
+.radial .scale-dark {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.radial .scale-light {
+  fill: var(--paper-light);
+  stroke: var(--ink);
+}
+
+.radial .scale-text {
+  font-family: var(--serif-title);
+  font-style: italic;
+  font-size: 18px;
+  fill: var(--ink);
+}
+
+.radial .island-hatch {
+  stroke: none;
+  pointer-events: none;
+}
+
+.radial .twig,
+.radial .ring,
+.section-node .dot,
+.leaf-disc,
+.root-disc,
+.radial .contour {
+  filter: url(#ink-rough);
 }
 
 .radial .trail {
@@ -344,8 +428,8 @@ button {
 }
 
 .radial .spoke.active .branch {
-  stroke: var(--ink);
-  stroke-width: 2.4;
+  stroke: var(--accent);
+  stroke-width: 6.5;
 }
 
 .radial .twig {
@@ -399,8 +483,9 @@ button {
 }
 
 .section-label {
-  font-family: var(--serif-body);
-  font-size: 11px;
+  font-family: var(--serif-title);
+  font-style: italic;
+  font-size: 12px;
   fill: var(--ink);
   pointer-events: none;
 }
@@ -524,8 +609,9 @@ button {
   max-height: calc(100vh - 104px);
   overflow-y: auto;
   padding: 24px 22px;
-  background: var(--panel);
+  background: var(--grain), var(--panel);
   border: 1.5px solid var(--ink-soft);
+  box-shadow: inset 0 0 30px rgba(110, 70, 25, 0.25);
   display: flex;
   flex-direction: column;
   gap: 12px;
