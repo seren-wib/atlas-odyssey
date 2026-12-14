@@ -1,9 +1,12 @@
 // Pure geometry for the radial skill tree (ADR-004). No DOM, no React.
 //
-// One spoke per role starts at the root circle and ends at the role leaf.
-// Sections sit along the spoke in order, nudged left/right of it so their
-// labels do not stack on the line. Long spokes show the first `maxVisible`
-// sections and a "+N" tag in the next slot until expanded.
+// One branch per role starts at the root and ends at the role leaf. To read like a
+// hand-drawn map rather than a chart, every branch is bent, spaced unevenly and
+// jittered with a random generator seeded by the role id, so the same roles always
+// get the same map. Section labels are placed greedily: a label that would overlap
+// one already placed tries the other side and a wider gap, and is hidden (shown on
+// hover) when nothing fits. Long branches show the first `maxVisible` sections and
+// a "+N" tag in the next slot until expanded.
 
 export interface RadialOptions {
   cx: number;
@@ -12,25 +15,25 @@ export interface RadialOptions {
   innerRadius: number;
   /** Distance where section slots end. */
   outerRadius: number;
-  /** Distance of the role leaf. */
+  /** Average distance of the role leaf. */
   leafRadius: number;
-  /** Sections shown on a collapsed spoke. */
+  /** Sections shown on a collapsed branch. */
   maxVisible: number;
-  /** Perpendicular offset of a section node from the spoke line. */
+  /** Average perpendicular offset of a section node from its branch. */
   sideOffset: number;
-  /** Extra gap between a node and its label. */
+  /** Gap between a node and its label. */
   labelGap: number;
 }
 
 export const DEFAULT_RADIAL: RadialOptions = {
   cx: 500,
   cy: 500,
-  innerRadius: 80,
-  outerRadius: 380,
-  leafRadius: 430,
+  innerRadius: 125,
+  outerRadius: 405,
+  leafRadius: 455,
   maxVisible: 10,
-  sideOffset: 16,
-  labelGap: 10,
+  sideOffset: 14,
+  labelGap: 9,
 };
 
 export type Anchor = "start" | "middle" | "end";
@@ -40,39 +43,80 @@ export interface Point {
   y: number;
 }
 
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface PathPoint extends Point {
+  /** Distance from the center. */
+  r: number;
+}
+
 export interface NodeLayout extends Point {
   /** Index into the role's sections array. */
   index: number;
-  /** Point on the spoke the node hangs from. */
+  /** Distance of `base` from the center. */
+  r: number;
+  /** Point on the branch the node hangs from. */
   base: Point;
   label: Point;
   anchor: Anchor;
+  box: Box;
+  /** True when no free spot was found; the label shows only on hover or selection. */
+  labelHidden: boolean;
 }
 
 export interface SpokeLayout {
   roleId: string;
-  /** Radians, 0 = pointing right, -PI/2 = pointing up. */
+  /** Radians of the leaf direction, 0 = right, -PI/2 = up. */
   angle: number;
   start: Point;
+  /** Bent branch from `start` to `leaf`, ordered outward. */
+  path: PathPoint[];
   leaf: Point;
   leafLabel: Point;
   leafAnchor: Anchor;
   nodes: NodeLayout[];
   hiddenCount: number;
-  /** Where the "+N" / "접기" tag goes; null when the spoke needs no tag. */
+  /** Where the "+N" / collapse tag goes; null when the branch needs no tag. */
   toggle: Point | null;
 }
 
 export interface SpokeInput {
   roleId: string;
-  sectionCount: number;
+  /** Label text of each section in order; used to size labels for overlap checks. */
+  sectionTitles: string[];
+  /** Leaf title, kept clear of section labels when given. */
+  roleTitle?: string;
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-function polar(o: RadialOptions, angle: number, r: number): Point {
-  return { x: round(o.cx + Math.cos(angle) * r), y: round(o.cy + Math.sin(angle) * r) };
+/** Deterministic 32-bit hash of a string (FNV-1a). */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
 }
+
+/** Seeded generator in [0, 1) (mulberry32). */
+function rng(seed: string): () => number {
+  let a = hash(seed);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const spread = (rand: () => number, amount: number) => (rand() * 2 - 1) * amount;
 
 function anchorFor(dx: number): Anchor {
   if (dx > 0.3) return "start";
@@ -80,9 +124,38 @@ function anchorFor(dx: number): Anchor {
   return "middle";
 }
 
-/** Angle of spoke i out of n; the first spoke points straight up, then clockwise. */
-export function spokeAngle(i: number, n: number): number {
-  return -Math.PI / 2 + (2 * Math.PI * i) / Math.max(n, 1);
+const CHAR_W = 5.9;
+const LABEL_H = 13;
+
+/** Estimated box of an 11px label drawn at `at` with the given anchor. */
+export function labelBox(at: Point, anchor: Anchor, text: string): Box {
+  const w = round(text.length * CHAR_W + 4);
+  const x = anchor === "start" ? at.x : anchor === "end" ? at.x - w : at.x - w / 2;
+  return { x: round(x), y: round(at.y - LABEL_H / 2), w, h: LABEL_H };
+}
+
+const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+interface Branch {
+  angle: number;
+  bend: number;
+  leafR: number;
+  startR: number;
+}
+
+function branchPoint(o: RadialOptions, b: Branch, r: number): PathPoint {
+  const t = Math.min(Math.max((r - b.startR) / (b.leafR - b.startR), 0), 1);
+  // The branch leaves the root and reaches the leaf on `angle`, bowing sideways in between.
+  const theta = b.angle + b.bend * Math.sin(Math.PI * t) + b.bend * 0.35 * Math.sin(2 * Math.PI * t);
+  return { x: round(o.cx + Math.cos(theta) * r), y: round(o.cy + Math.sin(theta) * r), r: round(r) };
+}
+
+/** Unit normal of the branch at distance r. */
+function normalAt(o: RadialOptions, b: Branch, r: number): Point {
+  const p = branchPoint(o, b, r - 2);
+  const q = branchPoint(o, b, r + 2);
+  const len = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+  return { x: -(q.y - p.y) / len, y: (q.x - p.x) / len };
 }
 
 export function layoutRadial(
@@ -92,54 +165,161 @@ export function layoutRadial(
 ): SpokeLayout[] {
   const o = { ...DEFAULT_RADIAL, ...options };
   const n = spokes.length;
+  const gap = (2 * Math.PI) / Math.max(n, 1);
 
-  return spokes.map((spoke, i) => {
-    const angle = spokeAngle(i, n);
-    const dir = { x: Math.cos(angle), y: Math.sin(angle) };
-    const perp = { x: -dir.y, y: dir.x };
+  // Obstacles every label must avoid: the root disc and the leaf titles.
+  const placed: Box[] = [{ x: o.cx - 62, y: o.cy - 62, w: 124, h: 124 }];
 
+  const layouts = spokes.map((spoke, i) => {
+    const rand = rng(spoke.roleId);
+    let angle = -Math.PI / 2 + gap * i + gap * 0.18 + spread(rand, gap * 0.16);
+    // A nearly horizontal branch stacks its labels on one line; tilt it a little.
+    if (Math.abs(Math.sin(angle)) < 0.12) angle += Math.sign(Math.cos(angle) || 1) * 0.16;
+    const bendSign = rand() < 0.5 ? -1 : 1;
+    const branch: Branch = {
+      angle,
+      bend: bendSign * (0.12 + rand() * 0.1),
+      leafR: o.leafRadius + spread(rand, 34),
+      startR: 58, // edge of the root disc, so every branch grows out of it
+    };
+
+    const count = spoke.sectionTitles.length;
     const isExpanded = expanded.has(spoke.roleId);
-    const overflow = spoke.sectionCount > o.maxVisible;
-    const visible = isExpanded || !overflow ? spoke.sectionCount : o.maxVisible;
-    const hiddenCount = spoke.sectionCount - visible;
-    // A tag slot follows the visible nodes when the spoke can be expanded or collapsed.
+    const overflow = count > o.maxVisible;
+    const visible = isExpanded || !overflow ? count : o.maxVisible;
     const slots = visible + (overflow ? 1 : 0);
-    const step = slots > 0 ? (o.outerRadius - o.innerRadius) / slots : 0;
+    const outer = Math.min(o.outerRadius, branch.leafR - 45);
+    const step = slots > 0 ? (outer - o.innerRadius) / slots : 0;
 
-    const nodes: NodeLayout[] = [];
-    for (let k = 0; k < visible; k++) {
-      const r = o.innerRadius + step * (k + 0.5);
-      const side = k % 2 === 0 ? 1 : -1;
-      const base = polar(o, angle, r);
-      const off = o.sideOffset * side;
-      const labelOff = (o.sideOffset + o.labelGap) * side;
-      nodes.push({
-        index: k,
-        base,
-        x: round(base.x + perp.x * off),
-        y: round(base.y + perp.y * off),
-        label: { x: round(base.x + perp.x * labelOff), y: round(base.y + perp.y * labelOff) },
-        anchor: anchorFor(perp.x * side),
-      });
+    const radii: number[] = [];
+    for (let k = 0; k < visible; k++) radii.push(o.innerRadius + step * (k + 0.5) + spread(rand, step * 0.28));
+    const sides = radii.map((_, k) => (k % 2 === 0 ? 1 : -1) * (rand() < 0.2 ? -1 : 1));
+    const offsets = radii.map(() => o.sideOffset * (0.75 + rand() * 0.7));
+
+    const path: PathPoint[] = [];
+    const STEPS = 28;
+    for (let s = 0; s <= STEPS; s++) path.push(branchPoint(o, branch, branch.startR + ((branch.leafR - branch.startR) * s) / STEPS));
+
+    const leaf = branchPoint(o, branch, branch.leafR);
+    const leafAngle = Math.atan2(leaf.y - o.cy, leaf.x - o.cx);
+    const leafLabel = {
+      x: round(o.cx + Math.cos(leafAngle) * (branch.leafR + 42)),
+      y: round(o.cy + Math.sin(leafAngle) * (branch.leafR + 42)),
+    };
+    const leafAnchor = anchorFor(Math.cos(leafAngle));
+    placed.push({ x: leaf.x - 28, y: leaf.y - 28, w: 56, h: 56 });
+    if (spoke.roleTitle) {
+      const b = labelBox(leafLabel, leafAnchor, spoke.roleTitle);
+      placed.push({ ...b, w: b.w * 1.5, x: leafAnchor === "end" ? b.x - b.w * 0.5 : leafAnchor === "middle" ? b.x - b.w * 0.25 : b.x, h: 20, y: b.y - 4 });
     }
 
-    const leaf = polar(o, angle, o.leafRadius);
     return {
-      roleId: spoke.roleId,
-      angle,
-      start: polar(o, angle, o.innerRadius - 20),
-      leaf,
-      leafLabel: polar(o, angle, o.leafRadius + 40),
-      leafAnchor: anchorFor(dir.x),
-      nodes,
-      hiddenCount,
-      toggle: overflow ? polar(o, angle, o.innerRadius + step * (visible + 0.5)) : null,
+      spoke,
+      branch,
+      radii,
+      sides,
+      offsets,
+      layout: {
+        roleId: spoke.roleId,
+        angle: leafAngle,
+        start: branchPoint(o, branch, branch.startR),
+        path,
+        leaf,
+        leafLabel,
+        leafAnchor,
+        nodes: [] as NodeLayout[],
+        hiddenCount: count - visible,
+        toggle: overflow ? branchPoint(o, branch, o.innerRadius + step * (visible + 0.5)) : null,
+      } satisfies SpokeLayout,
     };
   });
+
+  for (const l of layouts) {
+    if (l.layout.toggle) placed.push({ x: l.layout.toggle.x - 18, y: l.layout.toggle.y - 11, w: 36, h: 22 });
+  }
+
+  // Place labels inner ring first, round-robin across branches, so the crowded
+  // center gets first pick and no branch hogs the space.
+  const maxVisible = Math.max(0, ...layouts.map((l) => l.radii.length));
+  for (let k = 0; k < maxVisible; k++) {
+    for (const l of layouts) {
+      if (k >= l.radii.length) continue;
+      const r = l.radii[k];
+      const base = branchPoint(o, l.branch, r);
+      const normal = normalAt(o, l.branch, r);
+      const text = l.spoke.sectionTitles[k];
+      let chosen: NodeLayout | null = null;
+      let fallback: NodeLayout | null = null;
+      for (const side of [l.sides[k], -l.sides[k]]) {
+        for (const extra of [0, 12, 26]) {
+          const off = l.offsets[k] * side;
+          const labelOff = (l.offsets[k] + o.labelGap + extra) * side;
+          const node = { x: round(base.x + normal.x * off), y: round(base.y + normal.y * off) };
+          const label = { x: round(base.x + normal.x * labelOff), y: round(base.y + normal.y * labelOff) };
+          const anchor = anchorFor(normal.x * side);
+          const box = labelBox(label, anchor, text);
+          const dot = { x: node.x - 8, y: node.y - 8, w: 16, h: 16 };
+          const candidate: NodeLayout = { index: k, r: round(r), base: { x: base.x, y: base.y }, ...node, label, anchor, box, labelHidden: false };
+          fallback ??= candidate;
+          if (!placed.some((p) => overlaps(p, box) || overlaps(p, dot))) {
+            chosen = candidate;
+            break;
+          }
+        }
+        if (chosen) break;
+      }
+      const node = chosen ?? { ...fallback!, labelHidden: true };
+      if (chosen) placed.push(chosen.box);
+      placed.push({ x: node.x - 8, y: node.y - 8, w: 16, h: 16 });
+      l.layout.nodes.push(node);
+    }
+  }
+
+  return layouts.map((l) => l.layout);
 }
 
-/** Square viewBox that fits every spoke including leaf labels. */
-export function radialViewBox(options: Partial<RadialOptions> = {}, margin = 140): string {
+/** A slightly uneven circle, like a coastline drawn by hand. */
+export function wobblyRing(radius: number, seed: string, options: Partial<RadialOptions> = {}): Point[] {
+  const o = { ...DEFAULT_RADIAL, ...options };
+  const rand = rng(seed);
+  const a = rand() * Math.PI * 2;
+  const b = rand() * Math.PI * 2;
+  const points: Point[] = [];
+  const N = 72;
+  for (let i = 0; i < N; i++) {
+    const t = (2 * Math.PI * i) / N;
+    const r = radius * (1 + 0.035 * Math.sin(3 * t + a) + 0.02 * Math.sin(7 * t + b));
+    points.push({ x: round(o.cx + Math.cos(t) * r), y: round(o.cy + Math.sin(t) * r) });
+  }
+  return points;
+}
+
+/** Smooth SVG path through the points (quadratic curves through midpoints). */
+export function pathD(points: Point[], closed = false): string {
+  if (points.length === 0) return "";
+  if (points.length < 3) return `M${points.map((p) => `${p.x} ${p.y}`).join(" L")}${closed ? " Z" : ""}`;
+  const mid = (p: Point, q: Point) => ({ x: round((p.x + q.x) / 2), y: round((p.y + q.y) / 2) });
+  if (closed) {
+    const all = [...points, points[0]];
+    let d = `M${mid(all[0], all[1]).x} ${mid(all[0], all[1]).y}`;
+    for (let i = 1; i < all.length; i++) {
+      const next = all[(i + 1) % all.length] ?? all[1];
+      const m = mid(all[i], i + 1 < all.length ? next : all[1]);
+      d += ` Q${all[i].x} ${all[i].y} ${m.x} ${m.y}`;
+    }
+    return `${d} Z`;
+  }
+  let d = `M${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const m = mid(points[i], points[i + 1]);
+    d += ` Q${points[i].x} ${points[i].y} ${m.x} ${m.y}`;
+  }
+  const last = points[points.length - 1];
+  return `${d} L${last.x} ${last.y}`;
+}
+
+/** Square viewBox that fits every branch including leaf labels. */
+export function radialViewBox(options: Partial<RadialOptions> = {}, margin = 135): string {
   const o = { ...DEFAULT_RADIAL, ...options };
   const r = o.leafRadius + margin;
   return `${o.cx - r} ${o.cy - r} ${r * 2} ${r * 2}`;
