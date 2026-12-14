@@ -33,7 +33,7 @@ export const DEFAULT_RADIAL: RadialOptions = {
   leafRadius: 455,
   maxVisible: 10,
   sideOffset: 30,
-  labelGap: 9,
+  labelGap: 13,
 };
 
 export type Anchor = "start" | "middle" | "end";
@@ -172,7 +172,7 @@ export function layoutRadial(
   const gap = (2 * Math.PI) / Math.max(n, 1);
 
   // Obstacles every label must avoid: the root disc and the leaf titles.
-  const placed: Box[] = [{ x: o.cx - 62, y: o.cy - 62, w: 124, h: 124 }];
+  const placed: Box[] = [{ x: o.cx - 76, y: o.cy - 76, w: 152, h: 152 }];
 
   const layouts = spokes.map((spoke, i) => {
     const rand = rng(spoke.roleId);
@@ -184,7 +184,7 @@ export function layoutRadial(
       angle,
       bend: bendSign * (0.12 + rand() * 0.1),
       leafR: o.leafRadius + spread(rand, 34),
-      startR: 58, // edge of the root disc, so every branch grows out of it
+      startR: 68, // edge of the root disc, so every branch grows out of it
     };
 
     const count = spoke.sectionTitles.length;
@@ -217,7 +217,7 @@ export function layoutRadial(
       y: round(o.cy + Math.sin(leafAngle) * (branch.leafR + 42)),
     };
     const leafAnchor = anchorFor(Math.cos(leafAngle));
-    placed.push({ x: leaf.x - 28, y: leaf.y - 28, w: 56, h: 56 });
+    placed.push({ x: leaf.x - 46, y: leaf.y - 46, w: 92, h: 92 });
     if (spoke.roleTitle) {
       const b = labelBox(leafLabel, leafAnchor, spoke.roleTitle);
       placed.push({ ...b, w: b.w * 1.5, x: leafAnchor === "end" ? b.x - b.w * 0.5 : leafAnchor === "middle" ? b.x - b.w * 0.25 : b.x, h: 20, y: b.y - 4 });
@@ -278,7 +278,7 @@ export function layoutRadial(
           const label = { x: round(node.x + normal.x * labelOff), y: round(node.y + normal.y * labelOff) };
           const anchor = anchorFor(normal.x * side);
           const box = labelBox(label, anchor, text);
-          const dot = { x: node.x - 8, y: node.y - 8, w: 16, h: 16 };
+          const dot = { x: node.x - 12, y: node.y - 12, w: 24, h: 24 };
           const candidate: NodeLayout = { index: k, r: round(r), base: { x: base.x, y: base.y }, twig, ...node, label, anchor, box, labelHidden: false };
           fallback ??= candidate;
           if (!placed.some((p) => overlaps(p, box) || overlaps(p, dot))) {
@@ -290,7 +290,7 @@ export function layoutRadial(
       }
       const node = chosen ?? { ...fallback!, labelHidden: true };
       if (chosen) placed.push(chosen.box);
-      placed.push({ x: node.x - 8, y: node.y - 8, w: 16, h: 16 });
+      placed.push({ x: node.x - 12, y: node.y - 12, w: 24, h: 24 });
       l.layout.nodes.push(node);
     }
   }

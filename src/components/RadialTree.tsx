@@ -14,9 +14,9 @@ interface Props {
   onToggleSpoke: (roleId: string) => void;
 }
 
-const ROOT_R = 56;
-const NODE_R = 7;
-const LEAF_R = 26;
+const ROOT_R = 66;
+const NODE_R = 11;
+const LEAF_R = 34;
 
 /** Filters and patterns that make the map look engraved and printed on old paper. */
 function MapDefs() {
