@@ -91,6 +91,8 @@ export interface SpokeInput {
   roleId: string;
   /** Label text of each section in order; used to size labels for overlap checks. */
   sectionTitles: string[];
+  /** Item count of each section; bigger sections hang on longer twigs. */
+  sectionSizes?: number[];
   /** Leaf title, kept clear of section labels when given. */
   roleTitle?: string;
 }
@@ -196,7 +198,13 @@ export function layoutRadial(
     const radii: number[] = [];
     for (let k = 0; k < visible; k++) radii.push(o.innerRadius + step * (k + 0.5) + spread(rand, step * 0.28));
     const sides = radii.map((_, k) => (k % 2 === 0 ? 1 : -1) * (rand() < 0.2 ? -1 : 1));
-    const offsets = radii.map(() => o.sideOffset * (0.75 + rand() * 0.6));
+    const offsets = radii.map((_, k) => {
+      const jitter = 0.9 + rand() * 0.2;
+      const size = spoke.sectionSizes?.[k];
+      if (size === undefined) return o.sideOffset * (0.75 + rand() * 0.6);
+      // Log scale: 1 item ~20, 4 ~33, 8 ~42, 50+ capped at 64.
+      return Math.min(10 + 10 * Math.log2(1 + size), 64) * jitter;
+    });
 
     const path: PathPoint[] = [];
     const STEPS = 28;

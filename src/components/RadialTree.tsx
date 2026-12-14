@@ -53,6 +53,7 @@ export function RadialTree(props: Props) {
           roleId: r.id,
           roleTitle: r.title,
           sectionTitles: r.sections.map((s) => `${shortLabel(s.title)} ${s.evidencedCount}/${s.itemCount}`),
+          sectionSizes: r.sections.map((s) => s.itemCount),
         })),
         expanded,
       ),
