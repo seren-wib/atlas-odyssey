@@ -1,10 +1,11 @@
 // A small D1Database stand-in backed by node:sqlite, so the Worker API can be tested without Cloudflare.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 export function createTestDb(): D1Database {
   const db = new DatabaseSync(":memory:");
-  db.exec(readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8"));
+  db.exec(readFileSync(fileURLToPath(new URL("../db/schema.sql", import.meta.url).href), "utf8"));
   db.exec(`
     INSERT INTO families (id, name, sort) VALUES ('infra-security', 'Infra·Security', 0), ('game', 'Game', 1);
     INSERT INTO roles (id, family_id, title, sort) VALUES
