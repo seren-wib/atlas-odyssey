@@ -35,3 +35,6 @@ build/
 venv/
 __pycache__/
 *.pyc
+
+# Cloudflare Workers local secrets
+.dev.vars
