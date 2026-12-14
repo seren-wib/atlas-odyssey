@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { RoleBranch } from "../../shared/types";
-import { DEFAULT_RADIAL, layoutRadial, radialViewBox, shortLabel } from "../lib/radial";
+import { DEFAULT_RADIAL, layoutRadial, pathD, radialViewBox, shortLabel, wobblyRing } from "../lib/radial";
 
 interface Props {
   roles: RoleBranch[];
@@ -31,14 +31,30 @@ export function RadialTree(props: Props) {
   const { cx, cy } = DEFAULT_RADIAL;
 
   const spokes = useMemo(
-    () => layoutRadial(roles.map((r) => ({ roleId: r.id, sectionCount: r.sections.length })), expanded),
+    () =>
+      layoutRadial(
+        roles.map((r) => ({
+          roleId: r.id,
+          roleTitle: r.title,
+          sectionTitles: r.sections.map((s) => `${shortLabel(s.title)} ${s.evidencedCount}/${s.itemCount}`),
+        })),
+        expanded,
+      ),
     [roles, expanded],
+  );
+  const seed = roles.map((r) => r.id).join(",");
+  const rings = useMemo(
+    () => ({
+      outer: pathD(wobblyRing(DEFAULT_RADIAL.outerRadius + 20, `${seed}:outer`), true),
+      inner: pathD(wobblyRing(DEFAULT_RADIAL.innerRadius + 70, `${seed}:inner`), true),
+    }),
+    [seed],
   );
 
   return (
     <svg className="radial" viewBox={radialViewBox()} role="group" aria-label="직업별 skill tree">
-      <circle cx={cx} cy={cy} r={DEFAULT_RADIAL.outerRadius} className="ring" />
-      <circle cx={cx} cy={cy} r={DEFAULT_RADIAL.innerRadius + 60} className="ring faint" />
+      <path d={rings.outer} className="ring" />
+      <path d={rings.inner} className="ring faint" />
 
       {spokes.map((spoke, i) => {
         const role = roles[i];
@@ -49,13 +65,10 @@ export function RadialTree(props: Props) {
 
         return (
           <g key={role.id} className={`spoke${isRole ? " active" : ""}`}>
-            <line x1={spoke.start.x} y1={spoke.start.y} x2={spoke.leaf.x} y2={spoke.leaf.y} className="branch" />
+            <path d={pathD(spoke.path)} className="branch" />
             {lastEvidenced && (
-              <line
-                x1={spoke.start.x}
-                y1={spoke.start.y}
-                x2={lastEvidenced.base.x}
-                y2={lastEvidenced.base.y}
+              <path
+                d={pathD([...spoke.path.filter((p) => p.r < lastEvidenced.r), lastEvidenced.base])}
                 className="trail"
               />
             )}
@@ -81,7 +94,7 @@ export function RadialTree(props: Props) {
                   {selected && <circle cx={node.x} cy={node.y} r={NODE_R + 5} className="halo" />}
                   <circle cx={node.x} cy={node.y} r={NODE_R} className="dot" />
                   <circle cx={node.x} cy={node.y} r={NODE_R + 6} className="hit" />
-                  <text x={node.label.x} y={node.label.y} textAnchor={node.anchor} dominantBaseline="middle" className="section-label">
+                  <text x={node.label.x} y={node.label.y} textAnchor={node.anchor} dominantBaseline="middle" className={`section-label${node.labelHidden ? " hidden" : ""}`}>
                     {shortLabel(section.title)}
                     <tspan className={filled ? "count on" : "count"}> {section.evidencedCount}/{section.itemCount}</tspan>
                   </text>
