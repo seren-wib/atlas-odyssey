@@ -591,6 +591,18 @@ button {
   fill: var(--ink);
 }
 
+.root {
+  cursor: pointer;
+  outline: none;
+}
+
+.root:hover .root-disc,
+.root:focus-visible .root-disc,
+.root.selected .root-disc {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
 /* ---------- Side panels ---------- */
 
 .panel {
@@ -791,4 +803,89 @@ blockquote {
   .compass {
     display: none;
   }
+}
+
+/* ---------- Learning route (leaf) and shared sections (root) ---------- */
+
+.route-part-title {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  border-bottom: 1px solid rgba(94, 69, 41, 0.35);
+  padding-bottom: 3px;
+}
+
+.route-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.route-step {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.route-step:hover,
+.route-step.selected {
+  border-color: var(--ink-soft);
+  background: rgba(58, 42, 26, 0.06);
+}
+
+.route-order {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 50% 46% 52% 44%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.route-step.filled .route-order {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.route-count {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.shared-item {
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(94, 69, 41, 0.25);
+}
+
+.shared-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.shared-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+
+.shared-roles .link-button {
+  font-size: 12px;
 }
