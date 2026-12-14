@@ -47,8 +47,6 @@ function MapFurniture({ familyName }: { familyName: string }) {
     <g className="furniture">
       {/* The page itself carries the paper texture (styles.css), so the map shares it. */}
       <g filter="url(#ink-rough)">
-        <rect x={x + 18} y={y + 18} width={w - 36} height={h - 36} className="frame" />
-        <rect x={x + 28} y={y + 28} width={w - 56} height={h - 56} className="frame thin" />
         <g className="cartouche">
           <text x={x + 64} y={y + 82} className="cartouche-small">
             A New Mapp of the

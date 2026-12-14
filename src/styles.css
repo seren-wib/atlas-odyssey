@@ -63,7 +63,8 @@ button {
     radial-gradient(ellipse at 18% 22%, rgba(150, 100, 40, 0.18), transparent 38%),
     radial-gradient(ellipse at 82% 78%, rgba(150, 100, 40, 0.2), transparent 42%),
     radial-gradient(ellipse at 70% 15%, rgba(120, 80, 30, 0.1), transparent 30%);
-  background-size: 1100px 1100px, 240px 240px, auto, auto, auto, auto, auto, auto;
+  /* Stretch the stains over the whole page so the tile seam never shows. */
+  background-size: cover, 240px 240px, auto, auto, auto, auto, auto, auto;
 }
 
 .screen {
