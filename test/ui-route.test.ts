@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { learningRoute, sharedSections } from "../src/lib/route";
+import { learningRoute, nextStep, sharedSections } from "../src/lib/route";
 
 const s = (id: number, title: string, partTitle: string) => ({ id, title, partTitle, itemCount: 3, evidencedCount: 0 });
 
@@ -31,5 +31,16 @@ describe("sharedSections", () => {
       { roleId: "devsecops", roleTitle: "DevSecOps", sectionId: 4 },
       { roleId: "network", roleTitle: "Network Engineer", sectionId: 7 },
     ]);
+  });
+});
+
+describe("nextStep", () => {
+  it("is the first section that still has unlearned items", () => {
+    const role = { sections: [{ ...s(1, "Linux", "Basics"), evidencedCount: 3 }, s(2, "Git", "Basics"), s(3, "Docker", "Containers")] };
+    expect(nextStep(role)).toEqual({ order: 2, section: role.sections[1] });
+  });
+
+  it("is null when every section is done", () => {
+    expect(nextStep({ sections: [{ ...s(1, "Linux", "Basics"), evidencedCount: 3 }] })).toBeNull();
   });
 });
