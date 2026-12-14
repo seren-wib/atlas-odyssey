@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { RoleBranch } from "../../shared/types";
-import { DEFAULT_RADIAL, layoutRadial, pathD, radialViewBox, shortLabel, wobblyRing } from "../lib/radial";
+import { DEFAULT_RADIAL, islandOutline, layoutRadial, pathD, radialViewBox, shortLabel, wobblyRing, type Point } from "../lib/radial";
 
 interface Props {
   roles: RoleBranch[];
@@ -15,6 +15,22 @@ interface Props {
 const ROOT_R = 56;
 const NODE_R = 7;
 const LEAF_R = 26;
+
+/** Island-shaped node with contour lines, matching the family map islands. */
+function Island({ at, r, seed, className, contours = 0 }: { at: Point; r: number; seed: string; className: string; contours?: number }) {
+  return (
+    <>
+      {Array.from({ length: contours }, (_, i) => (
+        <path
+          key={i}
+          d={pathD(islandOutline(at, r + 5 + i * 5, seed), true)}
+          className={`contour${i > 0 ? " faint" : ""}`}
+        />
+      ))}
+      <path d={pathD(islandOutline(at, r, seed), true)} className={className} />
+    </>
+  );
+}
 
 /** Run a handler on Enter/Space so SVG groups work as keyboard buttons. */
 function onKey(handler: () => void) {
@@ -90,9 +106,9 @@ export function RadialTree(props: Props) {
                   onKeyDown={onKey(select)}
                 >
                   <title>{`${section.partTitle} › ${section.title} (${section.evidencedCount}/${section.itemCount})`}</title>
-                  <line x1={node.base.x} y1={node.base.y} x2={node.x} y2={node.y} className="twig" />
-                  {selected && <circle cx={node.x} cy={node.y} r={NODE_R + 5} className="halo" />}
-                  <circle cx={node.x} cy={node.y} r={NODE_R} className="dot" />
+                  <path d={`M${node.base.x} ${node.base.y} Q${node.twig.x} ${node.twig.y} ${node.x} ${node.y}`} className="twig" />
+                  {selected && <path d={pathD(islandOutline(node, NODE_R + 6, `s${section.id}`), true)} className="halo" />}
+                  <Island at={node} r={NODE_R} seed={`s${section.id}`} className="dot" contours={filled ? 1 : 0} />
                   <circle cx={node.x} cy={node.y} r={NODE_R + 6} className="hit" />
                   <text x={node.label.x} y={node.label.y} textAnchor={node.anchor} dominantBaseline="middle" className={`section-label${node.labelHidden ? " hidden" : ""}`}>
                     {shortLabel(section.title)}
@@ -131,8 +147,7 @@ export function RadialTree(props: Props) {
               onClick={() => props.onSelectRole(role.id)}
               onKeyDown={onKey(() => props.onSelectRole(role.id))}
             >
-              <circle cx={spoke.leaf.x} cy={spoke.leaf.y} r={LEAF_R} className="leaf-disc" />
-              <circle cx={spoke.leaf.x} cy={spoke.leaf.y} r={LEAF_R - 5} className="leaf-inner" />
+              <Island at={spoke.leaf} r={LEAF_R} seed={role.id} className="leaf-disc" contours={2} />
               <text x={spoke.leaf.x} y={spoke.leaf.y} textAnchor="middle" dominantBaseline="central" className="leaf-count">
                 {evidencedSections}/{role.sections.length}
               </text>
@@ -151,8 +166,7 @@ export function RadialTree(props: Props) {
       })}
 
       <g className="root" aria-label="CS Fundamentals">
-        <circle cx={cx} cy={cy} r={ROOT_R} className="root-disc" />
-        <circle cx={cx} cy={cy} r={ROOT_R - 6} className="root-inner" />
+        <Island at={{ x: cx, y: cy }} r={ROOT_R} seed="cs-fundamentals" className="root-disc" contours={2} />
         <text x={cx} y={cy - 8} textAnchor="middle" className="root-title display">
           CS
         </text>
