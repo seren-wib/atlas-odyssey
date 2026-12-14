@@ -38,3 +38,6 @@ __pycache__/
 
 # Cloudflare Workers local secrets
 .dev.vars
+
+# Cloudflare Workers local state
+.wrangler/
