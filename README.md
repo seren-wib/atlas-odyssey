@@ -12,13 +12,55 @@ Entry for the CBNU CUVIC Vibe Coding Contest 2026 (individual).
 
 ## Status
 
-Planning stage. Stack: React + Vite on Cloudflare Workers with D1 (ADR-006, ADR-007).
+In development for the final submission. Stack: React + Vite on Cloudflare Workers with D1 (ADR-006, ADR-007). CI runs the type check and tests on every pull request.
 
 | Milestone | Date |
 | --- | --- |
 | Midterm submission (`v0.1.0`) | 2026-11-05 |
 | Final submission: report and demo video (`v1.0.0`) | 2026-12-14 23:59 |
 | Final presentation | 2026-12-18 14:00 |
+
+## Run locally
+
+Requires Node 22.
+
+```sh
+npm install
+```
+
+Create `.dev.vars` in the repo root with your API key. Never commit it.
+
+```
+ANTHROPIC_API_KEY=...
+```
+
+Load the schema and seed into the local D1, then start the dev server:
+
+```sh
+npm run db:local
+npm run dev
+```
+
+Run the tests:
+
+```sh
+npm test
+```
+
+## Deploy
+
+```sh
+npx wrangler login
+npx wrangler d1 create atlas-odyssey
+```
+
+Paste the printed `database_id` into `wrangler.jsonc`, then:
+
+```sh
+npm run db:remote
+npx wrangler secret put ANTHROPIC_API_KEY
+npm run deploy
+```
 
 ## Documents
 
