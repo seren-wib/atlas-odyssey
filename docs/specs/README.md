@@ -1,6 +1,6 @@
-# <project> Documentation Guide (README)
+# atlas-odyssey Documentation Guide (README)
 
-Drive folder: 내 드라이브/projects/docs/<project> (단계 문서 Google Docs와 [이 README의 사본](<link>)). `main`에 머지될 때마다 `.github/workflows/docs-sync.yml`이 덮어쓴다. Google Docs에서 고치지 않는다.
+Google Docs sync는 설정하지 않았다. 원본은 이 레포의 markdown이다. 문서 범위는 SPMP, SRS, SQAP, SCMP 최소 섹션이고 SDD·STP·SIP·SMP는 만들지 않는다(ADR-001).
 
 ## Reading Path
 
@@ -10,7 +10,7 @@ Drive folder: 내 드라이브/projects/docs/<project> (단계 문서 Google Doc
 1. 이 file의 Document List와 Where to Find Answers에서 문서를 고른다.
 2. 그 문서 폴더의 `README.md` 파일 표에서 파일을 고른다.
 3. 파일이 sub-folder에 있으면 그 sub-folder의 `README.md` 파일 표에서 한 번 더 고른다.
-4. 필요한 파일만 연다. ID는 traceability matrix(SRS 5 끝)에서 연결을 찾고 `grep -rn "<ID>" docs/specs`로 본문을 찾는다.
+4. 필요한 파일만 연다. ID는 traceability matrix(SRS 5.2)에서 연결을 찾고 `grep -rn "<ID>" docs/specs`로 본문을 찾는다.
 5. `docs/images/`의 그림은 열지 않는다. `![…](…drawio.svg)` 줄이면 충분하다.
 6. 결정 기록(ADR)은 단계 문서 밖 [docs/adr/](../adr/README.md)에 있다. index의 결정 영역 열로 문서·section별 ADR을 찾는다.
 
@@ -45,26 +45,36 @@ Drive folder: 내 드라이브/projects/docs/<project> (단계 문서 Google Doc
 
 | 문서 | 따르는 표준 |
 | --- | --- |
-|  |  |
+| SPMP | ISO/IEC/IEEE 16326:2019 |
+| SQAP | IEEE 730-2014 |
+| SCMP | IEEE 828-2012 |
+| SRS | ISO/IEC/IEEE 29148:2018 |
 
 ### Rationale
 
-- **<결정>**: <이유>
+- **최소 문서 세트**: 1인 대회 출품이라 계획 문서 셋과 SRS만 둔다(ADR-001).
 
 ## Document List
 
 | 문서 | folder | 소유 팀 | Google Docs | ID 범위 |
 | --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| SPMP | [spmp/](spmp/README.md) | PM (2는 PO) | 없음 | |
+| SQAP | [sqap/](sqap/README.md) | QA | 없음 | W-n, NC-n |
+| SCMP | [scmp/](scmp/README.md) | CM | 없음 | |
+| SRS | [srs/](srs/README.md) | REQ | 없음 | DR-1~5, FR-1~19, NFR-1~8, UC-1~5 |
 
 ## Where to Find Answers
 
 | 질문 | 문서 | 그림 | code |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 무엇을 만드나 | SPMP 2, SRS 3 | 없음 | `src/`, `worker/` |
+| 왜 이렇게 정했나 | `docs/adr/` | 없음 | - |
+| 어떻게 머지·배포하나 | SCMP 4, 9 | 없음 | `.github/workflows/ci.yml`, `npm run deploy` |
+| 규칙을 어긴 기록 | SQAP 7.5 | 없음 | - |
 
 ## Commonly Confused Terms
 
 | 말 | 구분 | 보여줄 것 |
 | --- | --- | --- |
-|  |  |  |
+| 근거 / 제안 | 근거는 저장된 evidence 행, 제안은 저장 전 AI 후보 | SRS FR-12, FR-14 |
+| 직업 / section / 항목 | 가지(leaf) / 가지 위 node / section 안 학습 단위 | SRS 1.3 |

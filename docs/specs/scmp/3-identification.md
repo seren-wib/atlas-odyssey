@@ -6,14 +6,14 @@
 
 | 종류 | 대상 | 식별자 규칙 | 위치 |
 | --- | --- | --- | --- |
-| code |  |  |  |
-| 문서 |  |  |  |
-| 그림 |  |  |  |
-| infra 설정 |  |  |  |
-| HW |  |  |  |
-| network |  |  |  |
-| 시설물 |  |  |  |
-| 공급업체 |  |  |  |
+| code | frontend, Worker API, DB schema·seed, test | git commit hash, PR 번호 | `src/`, `worker/`, `shared/`, `db/`, `test/` |
+| 문서 | 단계 문서, ADR, README, CONTRIBUTING, CLAUDE.md | 파일 경로, ADR-NNN, requirement ID(FR·NFR·DR·UC) | `docs/specs/`, `docs/adr/`, 레포 최상위 |
+| 그림 | 해당 없음. 아직 그림이 없다 | - | - |
+| infra 설정 | Worker 설정, D1 binding, CI | 파일 경로 | `wrangler.jsonc`, `.github/workflows/ci.yml` |
+| HW | 해당 없음. 서버리스다(ADR-005) | - | - |
+| network | 해당 없음. Cloudflare가 관리한다 | - | - |
+| 시설물 | 해당 없음 | - | - |
+| 공급업체 | npm 의존성 | `package-lock.json` version | 레포 최상위 |
 
 ### 3.2 Document Ownership
 
@@ -46,12 +46,12 @@
 | `.github/workflows/` | `team:cm` |
 | `spikes/` | `team:arch` |
 | `tools/` | `team:qc` |
-| web frontend code: `<directory>` | `team:fe` |
-| server·API code: `<directory>` | `team:be` |
-| mobile app code: `<directory>` | `team:mob` |
-| DB schema·migration: `<directory>` | `team:data` |
-| IaC·container·cluster 설정: `<directory>` | `team:plat` |
-| content: `<directory>` | `team:content` |
+| web frontend code: `src/` | `team:fe` |
+| server·API code: `worker/`, `shared/` | `team:be` |
+| mobile app code: 해당 없음 | `team:mob` |
+| DB schema·migration: `db/` | `team:data` |
+| IaC·container·cluster 설정: `wrangler.jsonc` | `team:plat` |
+| content: 해당 없음 | `team:content` |
 
 ### 3.3 Baselines
 
@@ -59,7 +59,7 @@
 
 | baseline | 포함하는 것 | 만드는 시점 | tag | 승인 |
 | --- | --- | --- | --- | --- |
-| plan |  |  |  |  |
-| requirements |  |  |  |  |
-| design |  |  |  |  |
-| product (release) |  |  |  |  |
+| plan | SPMP, SQAP, SCMP, ADR-001~008 | 이 문서들이 머지된 커밋 | 없음 (만들지 않았다) | seren-wib |
+| requirements | SRS | SRS가 머지된 커밋 | 없음 (만들지 않았다) | seren-wib |
+| design | 해당 없음. SDD를 만들지 않는다(ADR-001) | - | - | - |
+| product (release) | 최종 발표 버전 코드와 문서 | 최종 발표(2026-12-18) | `v1.0.0` | seren-wib |

@@ -2,30 +2,30 @@
 
 ### 5.1 Organization
 
-![organization chart](../../images/org-chart.drawio.svg)
+organization chart 그림은 그리지 않았다. 담당 값은 `seren-wib`와 Claude slot `DEV` 둘이다.
 
 <!-- 역할(팀)마다 한 행. 역할 이름은 project 규모와 상관없이 그대로 쓴다. 이 section의 역할 배정 표, 두 소유 표, RACI가 이 project의 조직 원본이고, 다른 문서는 옮겨 적지 않고 여기를 가리킨다. 담당은 사람이면 GitHub ID(예: `seren-wib`)이고, AI agent가 맡은 역할이면 그 agent 자리의 고정 이름(slot 이름, 예: `PRODUCT`, `DEV`, `QA`)이다. 실명, 실행할 때마다 바뀌는 session ID, model 이름은 쓰지 않는다. 담당 값이 다르면 다른 담당자로 본다(같은 tool이나 같은 model이 돌려도). 담당 값이 하나뿐인 project가 1인 project다. 개발자는 이 project의 의사결정자(stage gate OK, waiver 승인, merge 권한, CCB 의장)다. 팀 project면 팀장, 외주면 계약 산출물에 걸리는 결정은 의뢰인이고 process만 걸리는 결정은 개발자 행의 담당이 한다. 한 사람이 여러 역할을 겸할 수 있고, 겸직 칸에 같이 맡는 역할을 적는다. QA와 Security는 자기가 판정하는 것을 만드는 사람(Product group(PO, PM, REQ, CONTENT)이나 구현·delivery 역할)이 겸하지 않는다. QA, QC·Test, Security를 한 담당이 겸하면 SDD 9는 Architect가 쓰고 Security는 review만 한다(QA 담당이 product 문서를 쓰지 않도록). 이때 문서별 소유, RACI, SCMP 3.2·4.5의 SDD 9 행은 Architect와 Security를 바꿔 적는다. Red Team은 선택 역할이라 두지 않으면 "해당 없음. <이유>"이고, file과 승인 권한이 없어 RACI 열이 없다. 여는 기준: CONTENT는 project 자체 content(blog post, glossary 등), UX·Design은 화면, FE·BE·Mobile은 SDD component 목록의 그 component, Data는 DB, Platform·Infra는 직접 관리하는 environment, Security는 login·payment·개인정보, Operations·Maintenance는 release 뒤 운영이 있을 때. 열지 않는 역할은 지우지 말고 담당 칸에 "해당 없음. <이유>"를 쓰고 겸직 칸에 그 소유물을 맡는 역할을 적는다. 0 Plan에서는 SPMP 1 유형으로 잠정 작성하고 2 Design gate에서 SDD 4와 대조해 확정한다. -->
 
 | 역할 | 담당 | 겸직 |
 | --- | --- | --- |
-| 개발자 |  |  |
-| PO |  |  |
-| PM |  |  |
-| Requirements |  |  |
-| CONTENT |  |  |
-| Architect |  |  |
-| UX·Design |  |  |
-| FE |  |  |
-| BE |  |  |
-| Mobile |  |  |
-| Data |  |  |
-| Platform·Infra |  |  |
-| QC·Test |  |  |
-| CM·Release |  |  |
-| Operations·Maintenance |  |  |
-| QA |  |  |
-| Security |  |  |
-| Red Team (선택) |  |  |
+| 개발자 | seren-wib | PO, 결정 위임 (ADR에 `(Opus 5.5 결정, seren-wib 위임)`으로 표시) |
+| PO | seren-wib | 개발자 |
+| PM | DEV | Requirements, Architect, UX·Design, FE, BE, Data, Platform·Infra, QC·Test, CM·Release |
+| Requirements | DEV | PM 행 참고 |
+| CONTENT | 해당 없음. project 자체 content(blog, glossary)가 없다 | - |
+| Architect | DEV | PM 행 참고 |
+| UX·Design | DEV | PM 행 참고 |
+| FE | DEV | PM 행 참고 |
+| BE | DEV | PM 행 참고 |
+| Mobile | 해당 없음. mobile app이 없다 | - |
+| Data | DEV | PM 행 참고 |
+| Platform·Infra | DEV | PM 행 참고. Worker secret 등록과 `wrangler login`은 seren-wib가 한다 |
+| QC·Test | DEV | PM 행 참고 |
+| CM·Release | DEV | PM 행 참고 |
+| Operations·Maintenance | 해당 없음. 대회 뒤 운영 계획이 없다 | - |
+| QA | 해당 없음. 독립 QA 담당이 없다. gate 판정은 seren-wib가 하고 SQAP 4.1에 독립성 한계를 적는다 | - |
+| Security | 해당 없음. login, 결제, 개인정보가 없다. API key 관리는 Platform·Infra가 맡는다(NFR-3) | Platform·Infra |
+| Red Team (선택) | 해당 없음. 두지 않았다 | - |
 
 문서별 소유:
 
@@ -36,7 +36,7 @@
 | SPMP | ISO/IEC/IEEE 16326:2019 | PM | 2 → PO | 모든 팀 (5.1 역할 배정·소유·RACI), QA (gate·audit) |
 | SQAP | IEEE 730-2014 | QA | 없음 | 개발자, PM, QC, CM |
 | SCMP | IEEE 828-2012 | CM | 없음 | 구현 팀 (FE, BE, MOB, DATA, PLAT), QC, QA |
-| SRS | ISO/IEC/IEEE 29148:2018 | REQ | 없음 (priority 값은 PO가 정하고 REQ가 적는다. SRS 5 끝 traceability matrix는 생성물이라 소유 밖) | PO, ARCH, UX, DATA, SEC, QC, CONTENT |
+| SRS | ISO/IEC/IEEE 29148:2018 | REQ | 없음 (priority 값은 PO가 정하고 REQ가 적는다. SRS 5.2 traceability matrix는 생성물이라 소유 밖) | PO, ARCH, UX, DATA, SEC, QC, CONTENT |
 | SDD | IEEE 1016-2009 | ARCH | 6 → DATA, 7 → UX, 9 → SEC (SEC 담당이 QA도 겸하면 9는 ARCH가 쓰고 SEC는 review), 10·11 → PLAT | FE, BE, MOB, QC, CM, OPS |
 | STP | ISO/IEC/IEEE 29119-3:2021 (V&V: IEEE 1012, edition not pinned) | QC | 없음 (2~6 test 행은 구현 팀이 자기 PR에서 추가 가능, SCMP 4.4) | REQ, ARCH, 구현 팀, QA |
 | SIP | MIL-STD-498 SIP DID | CM | 1 → PLAT | OPS, QC |
@@ -131,32 +131,33 @@
 
 ### 5.2 Risks
 
-<!-- 기술 불확실성에는 "design 전에 spike로 확인한다" 같은 대응을 적는다. test 위험은 STP 1.9, security 위협은 SDD 9.1, QA 수행 위험은 SQAP 6.5가 원본이다. -->
-
 | 위험 | 영향 | 대응 | 담당 팀 |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 마감 2일 전까지 stack과 배포 방식이 정해지지 않음 | 구현 시간 부족 | 결정마다 Claude가 비교와 초안을 내고 seren-wib가 바로 정해 ADR-005~008을 이틀(2026-12-13~14)에 걸쳐 확정했다 | PM |
+| Claude API key 없이 개발 시작 | AI 기능을 test할 수 없음 | Claude 호출을 함수 타입으로 분리해 가짜 함수로 test하고, key가 없으면 503을 돌려준다(FR-19, NFR-8) | Architect |
+| AI 판정이 같은 입력에도 매번 달라짐 | 시연 녹화 실패, 통과 기준 흔들림 | 서버가 `passed`를 강제로 고칠 수 있게 하고(FR-16), 시연은 저장 전에 멈추는 시험 녹화를 먼저 돌렸다 | QC·Test |
+| 문서 없이 구현이 먼저 진행됨 | requirement와 구현의 어긋남을 확인할 기준 없음 | 구현 뒤 SRS를 코드와 test 이름으로 대조해 작성하고 non-conformance로 기록했다(SQAP 7.5 NC-1) | PM |
+| 의존성 major version 변경 | dev server가 시작되지 않음 | `@cloudflare/vite-plugin`을 1.x(`^1.72.2`)로 묶어 2.x로 올라가지 않게 했다 | CM·Release |
 
 ### 5.3 Staffing and Training
 
-<!-- 역할마다 필요한 기술과, 모자란 기술을 언제 어떻게 익히는지(spike, 문서, 강의). -->
-
 | 역할 | 필요한 기술 | 부족한 것과 익히는 방법 |
 | --- | --- | --- |
-|  |  |  |
+| seren-wib (개발자, PO) | 범위 결정, 결과 확인 | Cloudflare Workers·D1은 처음이라 ADR-006 결정 때 비교 표로 익혔다 |
+| DEV (Claude) | TypeScript, React, Workers, D1, Claude API | 해당 없음 |
 
 ### 5.4 Subcontractors and External Services
 
-<!-- 외주로 맡긴 일, 계약한 외부 service(hosting, 결제, mail)를 누가 어떻게 관리하는지. 없으면 "해당 없음. <이유>". -->
-
 | 대상 | 맡긴 것 | 관리 방법 |
 | --- | --- | --- |
-|  |  |  |
+| Cloudflare | Workers hosting, D1 DB | seren-wib 계정. 배포는 `npm run deploy`, secret은 `wrangler secret put` |
+| Anthropic | Claude API (AI 제안, AI 문답) | key는 Worker secret `ANTHROPIC_API_KEY`. seren-wib가 등록한다 |
+| GitHub | 레포, issue, PR, Actions CI | seren-wib 계정, 룰셋으로 `main` 보호(SCMP 4.2) |
 
 ### 5.5 Communication and Reporting
 
-<!-- 누구에게 무엇을 어디로 얼마나 자주 알리는지(작업 기록, PR, 회의, 의뢰인 보고). 팀 사이 요청은 issue label로 한다(SCMP 4.4). QA 보고는 SQAP 6.6이 원본이다. -->
-
 | 대상 | 내용 | 채널 | 주기 |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| seren-wib | 작업 결과, 측정값, 결정 요청 | Claude Code 세션 | 작업 단위마다 |
+| 기록 | 변경 내용과 이유 | GitHub issue, PR 본문, ADR | PR마다 |
+| 대회 운영진 | 중간·최종 제출물 | 대회 제출 채널 | 2026-11-05, 2026-12-14 |

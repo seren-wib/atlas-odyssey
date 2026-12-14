@@ -6,11 +6,11 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 보고선 |  |
-| QA가 하지 않는 일 |  |
-| 겸직 |  |
-| escalation 경로 |  |
-| independence의 한계 |  |
+| 보고선 | seren-wib (개발자) |
+| QA가 하지 않는 일 | 코드와 product 문서 작성, PR마다 review |
+| 겸직 | QA 담당이 따로 없다(SPMP 5.1). gate 판정은 seren-wib가 한다 |
+| escalation 경로 | 없음. seren-wib가 최종 결정자다 |
+| independence의 한계 | 문서와 코드를 쓴 Claude(`DEV`)와 판정하는 seren-wib 둘뿐이고, seren-wib는 PO도 겸한다. 독립 QA가 없어서 이 문서의 gate 기록은 자기 점검이다 |
 
 ### 4.2 Software Product Risk
 

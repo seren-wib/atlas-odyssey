@@ -6,11 +6,11 @@
 
 | 역할 | 담당 | 승인 권한 |
 | --- | --- | --- |
-| CCB (configuration control board) |  |  |
-| configuration manager |  |  |
-| feature PR merge 위임 (QC) |  |  |
-| small PR 머지 위임 (구현 팀) |  |  |
-| content PR merge 위임 (CONTENT, PO review 뒤) |  |  |
+| CCB (configuration control board) | seren-wib (의장, 단독) | baseline 뒤 변경, baseline을 바꾸는 ADR, release 범위 |
+| configuration manager | DEV | 브랜치·tag·CI 설정 작성. 머지는 하지 않는다 |
+| feature PR merge 위임 (QC) | 해당 없음. 개발자가 직접 merge한다 | - |
+| small PR 머지 위임 (구현 팀) | 해당 없음. 개발자가 직접 merge한다 | - |
+| content PR merge 위임 (CONTENT, PO review 뒤) | 해당 없음. content PR이 없다 | - |
 
 ### 2.2 Policies and Rules
 
@@ -18,10 +18,10 @@
 
 | 규칙 | 원본 |
 | --- | --- |
-| commit message |  |
-| PR |  |
-| 머지 방식 |  |
-| commit·push 권한 |  |
+| commit message | CONTRIBUTING.md "커밋 컨벤션" (Conventional Commits, 영어) |
+| PR | CONTRIBUTING.md 첫 문단 (한 번에 PR 하나) |
+| 머지 방식 | CONTRIBUTING.md "머지 방식" (rebase merge만) |
+| commit·push 권한 | CLAUDE.md "GitHub" (`main` 직접 커밋·push 금지) |
 
 ### 2.3 Tools
 
@@ -29,8 +29,8 @@
 
 | 용도 | tool | 비고 |
 | --- | --- | --- |
-| version control |  |  |
-| issue·PR |  |  |
-| CI |  |  |
-| release |  |  |
-| docs sync |  |  |
+| version control | git, GitHub `seren-wib/atlas-odyssey` (public) | |
+| issue·PR | GitHub, `gh` CLI | |
+| CI | GitHub Actions | `.github/workflows/ci.yml` |
+| release | git tag, wrangler | 9 |
+| docs sync | 해당 없음. Google Docs sync를 설정하지 않았다 | |

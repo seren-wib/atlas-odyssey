@@ -4,7 +4,14 @@
 
 <!-- issue → branch → PR → review → merge → (gate면) baseline 순서로 적는다. PR은 4.3의 class에 따라 갈린다. feature PR: 구현 팀이 label `team:qc`를 붙여 PR을 열고 QC에게 review를 요청한다. QC가 test해서 통과하면 merge하고, 실패하면 PR에 comment로 결과를 남기고 구현 팀이 고친다. small PR: required CI check(STP 7.2)가 통과하면 구현 팀이 merge하고 QC를 거치지 않는다. content PR(content directory만 바뀜): required CI check와 PO의 `[PO review]` comment 뒤 CONTENT가 merge한다. merge 권한은 개발자(팀 project면 팀장)에게 있고, 다른 역할에 맡긴 범위는 SCMP 2.1에 적는다. 맡기지 않았으면 merge 전에 개발자에게 묻는다. QA는 PR마다 관여하지 않는다. PR 본문에는 `Class: small`, `Class: feature`, `Class: content` 중 하나, `Owner: <팀>`, `Review: <팀> (<결과>)`를 적는다. -->
 
-1. 
+1. issue를 만든다(`gh issue create`).
+2. `main`에서 `feature/<issue 번호>-<요약>` 브랜치를 딴다.
+3. TDD로 커밋한다: 실패하는 test 커밋(`test(...)`) → 구현 커밋(`feat(...)`) → 필요하면 `refactor(...)`.
+4. PR을 열고 본문 마지막에 `Closes #<issue 번호>`를 적는다.
+5. GitHub Actions CI(`tsc -b`, `vitest run`)가 통과하면 seren-wib가 diff를 보고 rebase merge한다. 브랜치는 머지 직후 지운다.
+6. 로컬 `main`을 `git merge --ff-only`로 맞추고, 배포가 필요하면 `npm run deploy`를 실행한다(9).
+
+PR class 구분(small, feature, content)은 이 project에서 쓰지 않는다. 담당이 seren-wib와 DEV 둘뿐이라 모든 PR이 같은 절차를 거친다.
 
 ### 4.2 Branch and Tag Rules
 
@@ -12,7 +19,11 @@
 
 | branch | base branch | merge 대상 | 보호 규칙 |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `main` | - | - | GitHub 룰셋: 삭제·force push 금지, PR 필수, 승인 0명, rebase merge만 (squash 비활성) |
+| `feature/<N>-<요약>` | `main` | `main` | 머지 직후 삭제 |
+
+- `develop`, `release`, `hotfix` 브랜치는 쓰지 않는다(ADR-002).
+- tag는 release 때만 단다: `v<major>.<minor>.<patch>`(9).
 
 - 태그 규칙:
 
@@ -22,14 +33,14 @@
 
 | 변경 종류 | 요청 경로 | 승인 | 절차 원본 |
 | --- | --- | --- | --- |
-| requirement·scope |  |  | SPMP 9.1 |
-| design |  |  |  |
-| code: small PR (bug fix, 문구, config) |  | required CI check (STP 7.2) | 4.1 |
-| code: feature PR |  | QC | 4.1 |
-| content PR (content directory만) |  | PO review, required CI check | 4.1 |
-| baseline 뒤 문서 변경 |  |  |  |
-| release 뒤 변경 |  |  | SMP 2 |
-| emergency (hotfix) |  |  | SMP 2 |
+| requirement·scope | ADR → SRS·SPMP 2 수정 PR | seren-wib | SPMP 9.1 |
+| design | ADR | seren-wib | `docs/adr/` |
+| code: small PR (bug fix, 문구, config) | 해당 없음. class를 나누지 않는다 | - | 4.1 |
+| code: feature PR | issue → PR | CI 통과 뒤 seren-wib | 4.1 |
+| content PR (content directory만) | 해당 없음. content가 없다 | - | 4.1 |
+| baseline 뒤 문서 변경 | issue → PR | seren-wib | 4.1 |
+| release 뒤 변경 | issue → PR | seren-wib | 4.1 (SMP를 만들지 않는다) |
+| emergency (hotfix) | issue → PR, CI 통과 뒤 바로 머지와 배포 | seren-wib | 4.1 |
 
 ### 4.4 Cross-team Change Requests
 
@@ -43,6 +54,8 @@
 | SDD와 코드 불일치 수정 | SDD 4·5 |  |
 
 ### 4.5 Required Reviews
+
+이 project의 필수 reviewer는 실제로 seren-wib 한 명이다. 아래 표의 팀이 전부 seren-wib 또는 DEV이므로(SPMP 5.1), 모든 행의 review는 머지 전 seren-wib의 PR 확인 하나로 합쳐진다.
 
 <!-- merge나 판정 전에 반드시 받아야 하는 review의 유일한 원본이다. SPMP 5.1 RACI의 C 칸은 이 표와 같고, 어긋나면 이 표를 기준으로 RACI를 고친다. review는 PR comment `[<팀> review] <approve 또는 findings>`로 남긴다. 열지 않은 팀의 review는 SPMP 5.1 역할 배정 표에서 그 팀을 겸하는 역할이 한다. QA는 PR review를 하지 않고, gate 때 단계 문서 전체의 consistency review를 하고 audit 때 이 comment가 있는지 본다(SQAP 5.2.1). reviewer가 그 RACI 행의 A면 RACI에는 A로 남는다. "없음"은 필수 review가 없다는 뜻이다. 작성자와 담당 값이 같은 reviewer의 review는 필수 review로 치지 않고, 담당이 다른 사람에게 넘긴다. 다른 담당이 없는 1인 project만 `[<팀> review] 자기 리뷰`로 남기고, gate의 consistency review(문서를 쓰지 않은 사람)가 그 PR들을 다시 본다. -->
 

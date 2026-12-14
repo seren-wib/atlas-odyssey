@@ -22,8 +22,8 @@
 
 | 대상 | 리뷰 방법 | 시점 | 담당 |
 | --- | --- | --- | --- |
-| 단계 문서 |  | 단계 끝 |  |
-| PR |  | merge 전 |  |
+| 단계 문서 | 작성 뒤 코드·test 이름·ADR과 대조 (ID, 수치, 링크) | 단계 끝 | DEV 작성, seren-wib 확인 |
+| PR | GitHub Actions CI(`tsc -b`, `vitest run`) 통과, seren-wib가 diff 확인 뒤 rebase merge | merge 전 | seren-wib |
 
 <!-- 쓰지 않는 종류는 지우지 말고 "해당 없음. <이유>". 리뷰는 engineer가 산출물의 오류를 찾는 일이다. process를 지켰는지 확인하는 audit은 5.2.1이다. code review 체크리스트는 data·control·I/O 관점으로 나눈다. security 리뷰는 Security 팀이 수행하고 대상과 기준은 SDD 9.1 threat model, 테스트는 STP 1.4가 원본이다. -->
 
@@ -73,12 +73,12 @@ coding rules는 SDD 2.2 참조.
 
 | gate | 확인 항목 | 증거 | 통과 기준 |
 | --- | --- | --- | --- |
-| 0 Plan |  |  |  |
-| 1 Requirements |  |  |  |
-| 2 Design |  |  |  |
-| 3 Implementation |  |  |  |
-| test |  |  |  |
-| 4 Deployment |  |  |  |
+| 0 Plan | SPMP·SQAP·SCMP 최소 섹션, 범위·stack ADR | `docs/specs/`, ADR-001~008 | 문서가 있고 seren-wib가 OK |
+| 1 Requirements | SRS FR마다 verification이 있다 | `docs/specs/srs/` | Must FR 전부 verification이 있고, 구현 시작 전 seren-wib가 OK |
+| 2 Design | 해당 없음. SDD를 만들지 않는다(ADR-001) | - | - |
+| 3 Implementation | TDD commit 순서(test → feat), CI 통과 | PR commit 목록, Actions 결과 | 모든 PR CI 통과 |
+| test | Must FR의 test가 통과 | `vitest run` 결과 | 실패 0 |
+| 4 Deployment | 배포본이 응답하고 bundle이 `main`과 같다 | curl 200, bundle 이름 대조 | `/`와 `/api/families` 200 |
 
 <!-- audit은 정한 절차를 실제로 지켰는지 확인한다. 대상은 산출물이 아니라 process다. 증거는 commit log, PR, issue처럼 다시 확인할 수 있는 것으로 적는다. PR review 행은 merge된 PR을 표본으로 골라 feature PR에 QC의 test 결과 comment가 있는지, small PR이 SCMP 4.3의 small 조건에 맞는지 본다. 수행하지 않는 행은 "해당 없음. <이유>". -->
 

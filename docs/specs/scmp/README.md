@@ -1,8 +1,8 @@
-# <project> Software Configuration Management Plan (SCMP)
+# atlas-odyssey Software Configuration Management Plan (SCMP)
 
-작성일 YYYY-MM-DD. 무엇을 version 관리하고, 변경을 누가 어떻게 승인하고, baseline과 release를 어떻게 만드는지 적는다. deploy 절차는 SIP가 원본이다. 절 구성은 IEEE 828-2012의 CM activity(lower-level process)를 따른다. SPMP, SQAP와 함께 확정되면 SRS로 넘어간다.
+작성일 2026-12-14. 구현 뒤에 작성했고, ADR-001에 따라 최소 섹션(2.1, 3.1, 3.3, 4.1, 4.2, 4.3, 4.5, 9)만 채웠다. SIP를 만들지 않으므로 deploy 명령은 9와 CLAUDE.md에 둔다. 무엇을 version 관리하고, 변경을 누가 어떻게 승인하고, baseline과 release를 어떻게 만드는지 적는다. deploy 절차는 SIP가 원본이다. 절 구성은 IEEE 828-2012의 CM activity(lower-level process)를 따른다. SPMP, SQAP와 함께 확정되면 SRS로 넘어간다.
 
-Google Docs: <link>
+Google Docs: 없음 (sync 미설정)
 소유: CM (변경 요청: issue label `team:cm`)
 
 | file | 내용 | ID |
