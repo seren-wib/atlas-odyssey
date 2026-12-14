@@ -26,6 +26,10 @@
 - 작업 하나당 feature 브랜치 하나. 예: `feature/12-login-form`
 - `develop`, `release`, `hotfix` 브랜치는 쓰지 않는다. 바꾼 이유는 [ADR-002](docs/adr/ADR-002-switch-to-github-flow.md).
 
+## 테스트와 CI
+
+테스트는 Vitest로 돌린다(`npm test`). CI(`.github/workflows/ci.yml`)는 `main` 대상 PR과 `main` push마다 `tsc -b`와 `vitest run`을 실행한다.
+
 ## 머지 방식
 
 `feature/*` → `main`은 rebase merge만 허용한다. TDD 커밋(test → feat → refactor)을 한 줄 히스토리에 그대로 남긴다.

@@ -39,6 +39,8 @@ issue·브랜치·커밋·PR·머지는 전역 skill `pr-workflow`, 단계 문�
 
 서버리스(ADR-005). 직접 관리하는 서버(VM)는 두지 않는다. API와 frontend는 Cloudflare Workers, DB는 D1이다. AI 호출은 Worker에서 하고 API key는 Worker secret에 둔다(ADR-006).
 
+배포는 `npm run deploy`로 하고, D1 생성·secret 등록·배포는 seren-wib가 Cloudflare에 로그인(`npx wrangler login`)해야 할 수 있다.
+
 ## 환경
 
 - WSL(Ubuntu)과 macOS를 오가며 작업한다
