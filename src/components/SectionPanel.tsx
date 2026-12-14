@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import type { SectionResponse } from "../../shared/types";
-import { errorMessage, getSection } from "../api";
+import { errorMessage, getSection, postEvidence } from "../api";
+import { manualEvidence } from "../lib/evidence";
 
 interface Props {
   sectionId: number;
   /** Changes when evidence is saved elsewhere, to refetch. */
   revision: number;
   onJump: (sectionId: number, roleId: string) => void;
+  /** Called after a record is saved here, so the map refreshes its counts. */
+  onSaved: () => void;
   onClose: () => void;
 }
 
@@ -15,7 +18,58 @@ function formatDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("ko-KR");
 }
 
-export function SectionPanel({ sectionId, revision, onJump, onClose }: Props) {
+/** "익혔어" form for one item: the learner writes the evidence, nothing is saved without it. */
+function MarkLearned({ itemId, onSaved }: { itemId: number; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const request = manualEvidence(itemId, note);
+
+  const save = () => {
+    if (!request) return;
+    setSaving(true);
+    setError(null);
+    postEvidence(request)
+      .then(() => {
+        setNote("");
+        setOpen(false);
+        onSaved();
+      })
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setSaving(false));
+  };
+
+  if (!open) {
+    return (
+      <button type="button" className="outline-button small mark-button" onClick={() => setOpen(true)}>
+        익혔어 · 근거 남기기
+      </button>
+    );
+  }
+  return (
+    <div className="mark-form">
+      <textarea
+        rows={2}
+        value={note}
+        autoFocus
+        placeholder="근거: 커밋, 링크, 만든 것, 한 줄 메모"
+        onChange={(e) => setNote(e.target.value)}
+      />
+      {error && <p className="error">저장하지 못했어요: {error}</p>}
+      <div className="mark-actions">
+        <button type="button" className="ink-button" disabled={!request || saving} onClick={save}>
+          {saving ? "저장 중…" : "저장"}
+        </button>
+        <button type="button" className="outline-button small" onClick={() => setOpen(false)}>
+          취소
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function SectionPanel({ sectionId, revision, onJump, onSaved, onClose }: Props) {
   const [data, setData] = useState<SectionResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,6 +136,7 @@ export function SectionPanel({ sectionId, revision, onJump, onClose }: Props) {
                     ))}
                   </ul>
                 )}
+                <MarkLearned itemId={item.id} onSaved={onSaved} />
               </li>
             ))}
           </ul>

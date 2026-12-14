@@ -889,3 +889,33 @@ blockquote {
 .shared-roles .link-button {
   font-size: 12px;
 }
+
+/* ---------- Record an item by hand ---------- */
+
+.mark-button {
+  margin-top: 6px;
+}
+
+.mark-form {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mark-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1.5px solid var(--ink-soft);
+  background: rgba(232, 211, 164, 0.6);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.mark-actions {
+  display: flex;
+  gap: 8px;
+}
