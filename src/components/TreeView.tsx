@@ -104,6 +104,7 @@ export function TreeView({ familyId, onBack }: { familyId: string; onBack: () =>
         {!tree && !error && <p className="loading">가지를 그리는 중…</p>}
         {tree && (
           <RadialTree
+            familyName={tree.family.name}
             roles={tree.roles}
             expanded={expanded}
             selectedRoleId={roleId}
