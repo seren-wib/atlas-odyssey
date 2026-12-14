@@ -16,3 +16,4 @@ Google Docs: <link>
 | [ADR-005](ADR-005-go-serverless.md) | 배포를 VM 서버에서 서버리스로 교체 | Accepted | SPMP 3.2 | 2026-12-13 |
 | [ADR-006](ADR-006-cloudflare-workers-d1.md) | 서버리스 platform을 Cloudflare Workers + D1로 결정 | Accepted | SPMP 3.2 | 2026-12-14 |
 | [ADR-007](ADR-007-react-single-user.md) | frontend는 React + Vite, 사용자는 seren-wib 1인으로 결정 | Accepted | SPMP 2 | 2026-12-14 |
+| [ADR-008](ADR-008-paste-input-claude-api.md) | AI 제안 입력은 텍스트 붙여넣기, 호출은 Worker에서 Claude API로 | Accepted | SPMP 2 | 2026-12-14 |
