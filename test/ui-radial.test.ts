@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_RADIAL,
+  islandOutline,
   labelBox,
   layoutRadial,
   pathD,
@@ -76,6 +77,17 @@ describe("layoutRadial", () => {
     expect(boxes.length).toBeGreaterThan(eight.length * 10 * 0.6);
   });
 
+  it("hangs each section on a long, bent twig", () => {
+    for (const node of layoutRadial(eight).flatMap((s) => s.nodes)) {
+      const len = Math.hypot(node.x - node.base.x, node.y - node.base.y);
+      expect(len).toBeGreaterThan(20);
+      // The control point bends the twig away from the straight base -> node segment.
+      const { twig, base } = node;
+      const off = Math.abs((node.x - base.x) * (base.y - twig.y) - (base.x - twig.x) * (node.y - base.y)) / len;
+      expect(off).toBeGreaterThan(3);
+    }
+  });
+
   it("caps a long spoke at 10 sections with a +N tag and expands on request", () => {
     const spoke = { roleId: "a", sectionTitles: Array.from({ length: 14 }, (_, i) => `s${i}`) };
     const [collapsed] = layoutRadial([spoke]);
@@ -96,6 +108,15 @@ describe("layoutRadial", () => {
 });
 
 describe("helpers", () => {
+  it("islandOutline is an irregular blob, not a circle", () => {
+    const points = islandOutline({ x: 0, y: 0 }, 20, "role-a");
+    const radii = points.map((p) => Math.hypot(p.x, p.y));
+    expect(Math.max(...radii) - Math.min(...radii)).toBeGreaterThan(20 * 0.12);
+    for (const r of radii) expect(Math.abs(r - 20) / 20).toBeLessThan(0.3);
+    expect(islandOutline({ x: 0, y: 0 }, 20, "role-a")).toEqual(points);
+    expect(islandOutline({ x: 0, y: 0 }, 20, "role-b")).not.toEqual(points);
+  });
+
   it("wobblyRing is a closed path whose radius varies a little", () => {
     const points = wobblyRing(300, "seed");
     const radii = points.map(dist);
