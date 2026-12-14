@@ -8,19 +8,24 @@
 
 ### 2.1 In Scope
 
-<!-- 차수 없이 한 목록. version upgrade로 차수가 생기면 1차(출시본), 2차, 범위만 적는 차수는 "범위만 적고 design하지 않는다". -->
-
-- 
+- job family 5개를 고르는 첫 화면과 직업별 radial skill tree 지도 (ADR-004)
+- 직업별 학습 순서와 다음 단계 시작, 여러 직업이 공유하는 section 목록
+- section의 항목과 근거 보기, 직접 근거 남기기
+- 붙여넣은 글에서 AI가 근거를 제안하고 사용자가 확인하는 기능 (ADR-008)
+- 항목 하나를 AI가 질문으로 확인하고 통과하면 요약을 근거로 저장하는 기능
+- Cloudflare Workers + D1 배포 (ADR-005, ADR-006)
+- 대회 제출물: 최종 보고서 8쪽, 시연 영상 1~3분
 
 ### 2.2 Out of Scope
 
-<!-- 항목마다 어느 project나 누가 맡는지. -->
-
-- 
+- 항목별 수준(lv 1~4) 기록: 하지 않는다 (ADR-003).
+- login, 여러 사용자: 하지 않는다. 사용자는 seren-wib 1인이다 (ADR-007).
+- 커밋·블로그 URL을 직접 읽어오는 연동: 하지 않는다. 입력은 붙여넣기다 (ADR-008).
+- 근거 수정·삭제: 이번 범위에서 하지 않았다. 다음 차수 후보다.
+- 지도 항목 추출: 이전 project(my-status)가 맡았고, 이 project는 그 결과를 seed로 쓴다.
+- SDD, STP, SIP, SMP: 만들지 않는다 (ADR-001).
 
 ### 2.3 Product Acceptance
 
-<!-- 누가 무엇을 보고 완료로 받아들이는지. 확인 항목 목록은 STP 9가 원본이고 여기엔 기준과 승인자만. 이 file(SPMP 2 전체)은 PO 소유다. 범위와 acceptance 기준은 PO가 정하고, acceptance 판정도 PO가 이 기준으로 한다. 개발자(외주면 의뢰인)는 stage gate에서 OK한다. -->
-
-- 승인자:
-- 기준:
+- 승인자: seren-wib (PO 겸 개발자)
+- 기준: SRS의 Must requirement가 배포본에서 동작하고, `main`의 CI(type check, test)가 통과하며, 시연 영상이 기록 방법 세 가지(AI 문답, 직접 기록, AI 제안)를 보여준다. STP는 만들지 않으므로(ADR-001) 확인 결과는 SQAP 7.3 gate log에 남긴다.
