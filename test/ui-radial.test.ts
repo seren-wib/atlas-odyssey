@@ -88,6 +88,17 @@ describe("layoutRadial", () => {
     }
   });
 
+  it("makes twigs of bigger sections longer", () => {
+    const [spoke] = layoutRadial([
+      { roleId: "a", sectionTitles: ["small", "big", "mid", "tiny"], sectionSizes: [4, 40, 8, 1] },
+    ]);
+    const len = spoke.nodes.map((n) => Math.hypot(n.x - n.base.x, n.y - n.base.y));
+    expect(len[1]).toBeGreaterThan(len[2]);
+    expect(len[2]).toBeGreaterThan(len[0]);
+    expect(len[0]).toBeGreaterThan(len[3]);
+    expect(len[1] / len[3]).toBeGreaterThan(1.8);
+  });
+
   it("caps a long spoke at 10 sections with a +N tag and expands on request", () => {
     const spoke = { roleId: "a", sectionTitles: Array.from({ length: 14 }, (_, i) => `s${i}`) };
     const [collapsed] = layoutRadial([spoke]);
