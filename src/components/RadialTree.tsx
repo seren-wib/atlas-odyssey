@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { RoleBranch } from "../../shared/types";
+import { labelledRoles } from "../lib/labels";
 import { DEFAULT_RADIAL, islandOutline, layoutRadial, pathD, radialViewBox, shortLabel, wobblyRing, type Point } from "../lib/radial";
 
 interface Props {
@@ -98,6 +99,8 @@ function onKey(handler: () => void) {
 
 export function RadialTree(props: Props) {
   const { familyName, roles, expanded, selectedRoleId, selectedSectionId } = props;
+  // Section labels are drawn only for the picked branch; the rest keep a native tooltip.
+  const labelled = labelledRoles(roles, selectedRoleId, selectedSectionId);
   const { cx, cy } = DEFAULT_RADIAL;
 
   const spokes = useMemo(
@@ -169,10 +172,12 @@ export function RadialTree(props: Props) {
                   {selected && <path d={pathD(islandOutline(node, NODE_R + 6, `s${section.id}`), true)} className="halo" />}
                   <Island at={node} r={NODE_R} seed={`s${section.id}`} className="dot" contours={filled ? 1 : 0} />
                   <circle cx={node.x} cy={node.y} r={NODE_R + 6} className="hit" />
+                  {labelled.has(role.id) && (
                   <text x={node.label.x} y={node.label.y} textAnchor={node.anchor} dominantBaseline="middle" className={`section-label${node.labelHidden ? " hidden" : ""}`}>
                     {shortLabel(section.title)}
                     <tspan className={filled ? "count on" : "count"}> {section.evidencedCount}/{section.itemCount}</tspan>
                   </text>
+                  )}
                 </g>
               );
             })}
