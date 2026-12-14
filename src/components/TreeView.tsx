@@ -4,10 +4,11 @@ import { errorMessage, getTree } from "../api";
 import { DEFAULT_RADIAL } from "../lib/radial";
 import { Compass } from "./Compass";
 import { RadialTree } from "./RadialTree";
+import { RoutePanel, SharedPanel } from "./RoutePanel";
 import { SectionPanel } from "./SectionPanel";
 import { SuggestPanel } from "./SuggestPanel";
 
-type Panel = "section" | "suggest" | null;
+type Panel = "section" | "suggest" | "route" | "shared" | null;
 
 export function TreeView({ familyId, onBack }: { familyId: string; onBack: () => void }) {
   const [tree, setTree] = useState<TreeResponse | null>(null);
@@ -55,6 +56,23 @@ export function TreeView({ familyId, onBack }: { familyId: string; onBack: () =>
     }
     setSectionId(id);
     setPanel("section");
+  };
+
+  /** Leaf: pick the role and show its learning route; a second click closes it. */
+  const selectRole = (id: string) => {
+    if (id === roleId && panel === "route") {
+      setRoleId(null);
+      setPanel(null);
+      return;
+    }
+    setRoleId(id);
+    setSectionId(null);
+    setPanel("route");
+  };
+
+  const selectRoot = () => {
+    setSectionId(null);
+    setPanel(panel === "shared" ? null : "shared");
   };
 
   const closePanel = () => {
@@ -109,7 +127,9 @@ export function TreeView({ familyId, onBack }: { familyId: string; onBack: () =>
             expanded={expanded}
             selectedRoleId={roleId}
             selectedSectionId={sectionId}
-            onSelectRole={(id) => setRoleId(id === roleId ? null : id)}
+            onSelectRole={selectRole}
+            onSelectRoot={selectRoot}
+            rootSelected={panel === "shared"}
             onSelectSection={(id) => openSection(id)}
             onToggleSpoke={toggleSpoke}
           />
@@ -136,6 +156,18 @@ export function TreeView({ familyId, onBack }: { familyId: string; onBack: () =>
           onJump={openSection}
           onClose={closePanel}
         />
+      )}
+      {panel === "route" && role && (
+        <RoutePanel
+          key={role.id}
+          role={role}
+          selectedSectionId={sectionId}
+          onOpenSection={openSection}
+          onClose={closePanel}
+        />
+      )}
+      {panel === "shared" && tree && (
+        <SharedPanel roles={tree.roles} onOpenSection={openSection} onClose={closePanel} />
       )}
       {panel === "suggest" && role && (
         <SuggestPanel key={role.id} role={role} onSaved={onEvidenceSaved} onClose={() => setPanel(null)} />

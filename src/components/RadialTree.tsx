@@ -11,6 +11,9 @@ interface Props {
   selectedRoleId: string | null;
   selectedSectionId: number | null;
   onSelectRole: (roleId: string) => void;
+  /** The CS Fundamentals root opens the shared-foundations panel. */
+  onSelectRoot: () => void;
+  rootSelected: boolean;
   onSelectSection: (sectionId: number) => void;
   onToggleSpoke: (roleId: string) => void;
 }
@@ -229,7 +232,15 @@ export function RadialTree(props: Props) {
         );
       })}
 
-      <g className="root" aria-label="CS Fundamentals">
+      <g
+        className={`root${props.rootSelected ? " selected" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-label="CS Fundamentals, 여러 직업이 같이 거치는 section 보기"
+        aria-pressed={props.rootSelected}
+        onClick={props.onSelectRoot}
+        onKeyDown={onKey(props.onSelectRoot)}
+      >
         <Island at={{ x: cx, y: cy }} r={ROOT_R} seed="cs-fundamentals" className="root-disc" contours={2} />
         <text x={cx} y={cy - 8} textAnchor="middle" className="root-title display">
           CS
